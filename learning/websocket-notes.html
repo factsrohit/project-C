@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WebSockets — Complete Study Notes</title>
+<style>
+  :root {
+    --bg:        #0f1117;
+    --bg2:       #181c25;
+    --bg3:       #1e2433;
+    --border:    #2a3044;
+    --text:      #d4daf0;
+    --text-dim:  #7a849e;
+    --text-head: #eef1ff;
+    --accent:    #5e8bff;
+    --accent2:   #a78bfa;
+    --green:     #4ade80;
+    --orange:    #fb923c;
+    --red:       #f87171;
+    --yellow:    #fbbf24;
+    --cyan:      #67e8f9;
+    --pink:      #f472b6;
+    --tag-bg:    #1a2540;
+    --code-bg:   #141720;
+
+    --font-body: 'Georgia', 'Times New Roman', serif;
+    --font-ui:   'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: 'Courier New', 'Consolas', 'Menlo', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 15px;
+    line-height: 1.75;
+  }
+
+  /* ── Layout ── */
+  .layout { display: flex; min-height: 100vh; }
+
+  nav {
+    width: 260px;
+    min-width: 260px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    padding: 2rem 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    font-size: 12.5px;
+  }
+
+  nav .nav-logo {
+    padding: 0 1.5rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1rem;
+  }
+  nav .nav-logo h1 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  nav .nav-logo p { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+  nav .nav-section { padding: 0.5rem 1.5rem 0.25rem; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); margin-top: 0.5rem; }
+
+  nav a {
+    display: block;
+    padding: 4px 1.5rem;
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 0.15s;
+    border-left: 2px solid transparent;
+  }
+  nav a:hover { color: var(--text); border-left-color: var(--accent); }
+
+  main {
+    flex: 1;
+    max-width: 860px;
+    padding: 3rem 3.5rem;
+    overflow-x: hidden;
+  }
+
+  /* ── Typography ── */
+  h1 { font-size: 2.4rem; font-weight: 700; color: var(--text-head); line-height: 1.2; letter-spacing: -0.02em; }
+  h2 { font-size: 1.5rem; font-weight: 700; color: var(--text-head); margin: 3rem 0 1rem; padding-top: 1rem; border-top: 1px solid var(--border); letter-spacing: -0.01em; }
+  h3 { font-size: 1.1rem; font-weight: 700; color: var(--accent2); margin: 2rem 0 0.75rem; }
+  h4 { font-size: 0.95rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; margin: 1.5rem 0 0.5rem; }
+  p  { margin: 0.75rem 0; color: var(--text); }
+  ul, ol { margin: 0.75rem 0 0.75rem 1.5rem; }
+  li { margin: 0.3rem 0; }
+  strong { color: var(--text-head); font-weight: 600; }
+  em { color: var(--yellow); font-style: normal; }
+
+  a.anchor { color: var(--accent); text-decoration: none; }
+  a.anchor:hover { text-decoration: underline; }
+
+  /* ── Code ── */
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    background: var(--tag-bg);
+    color: var(--cyan);
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+  }
+
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    margin: 1rem 0 1.5rem;
+    overflow-x: auto;
+    position: relative;
+  }
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--text);
+    font-size: 0.82rem;
+    line-height: 1.7;
+  }
+  .pre-label {
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.4rem;
+  }
+
+  /* Syntax highlight spans — used manually in code blocks */
+  .kw  { color: var(--accent2); }        /* keyword: const, function, if */
+  .fn  { color: var(--accent); }         /* function name */
+  .str { color: var(--green); }          /* string */
+  .num { color: var(--orange); }         /* number */
+  .cmt { color: #4a5568; font-style: italic; } /* comment */
+  .cl  { color: var(--yellow); }         /* class/type name */
+  .prop{ color: var(--cyan); }           /* property */
+  .op  { color: var(--pink); }           /* operator */
+  .evt { color: var(--orange); }         /* event name string */
+
+  /* ── Callouts ── */
+  .callout {
+    border-left: 3px solid;
+    border-radius: 0 8px 8px 0;
+    padding: 0.9rem 1.2rem;
+    margin: 1.2rem 0;
+    font-size: 0.93rem;
+  }
+  .callout.info  { border-color: var(--accent);  background: rgba(94,139,255,0.06); }
+  .callout.warn  { border-color: var(--yellow); background: rgba(251,191,36,0.06); }
+  .callout.tip   { border-color: var(--green);  background: rgba(74,222,128,0.06); }
+  .callout.danger{ border-color: var(--red);    background: rgba(248,113,113,0.07); }
+  .callout-title { font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.3rem; }
+  .callout.info  .callout-title { color: var(--accent); }
+  .callout.warn  .callout-title { color: var(--yellow); }
+  .callout.tip   .callout-title { color: var(--green); }
+  .callout.danger .callout-title { color: var(--red); }
+
+  /* ── Tables ── */
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem; font-size: 0.88rem; }
+  th { background: var(--bg3); color: var(--text-head); text-align: left; padding: 8px 14px; border-bottom: 2px solid var(--border); font-weight: 600; }
+  td { padding: 7px 14px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* ── Badges ── */
+  .badge { display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 2px 7px; border-radius: 3px; margin-right: 4px; }
+  .badge-blue   { background: rgba(94,139,255,0.18); color: var(--accent); }
+  .badge-green  { background: rgba(74,222,128,0.15); color: var(--green); }
+  .badge-orange { background: rgba(251,146,60,0.15); color: var(--orange); }
+  .badge-red    { background: rgba(248,113,113,0.15); color: var(--red); }
+  .badge-purple { background: rgba(167,139,250,0.15); color: var(--accent2); }
+
+  /* ── Diagram boxes ── */
+  .diagram {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem 2rem;
+    margin: 1rem 0 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.9;
+    color: var(--text-dim);
+    overflow-x: auto;
+  }
+  .diagram .hi { color: var(--text-head); }
+  .diagram .acc { color: var(--accent); }
+  .diagram .grn { color: var(--green); }
+  .diagram .org { color: var(--orange); }
+  .diagram .pur { color: var(--accent2); }
+
+  /* ── Hero ── */
+  .hero {
+    background: linear-gradient(135deg, rgba(94,139,255,0.08) 0%, rgba(167,139,250,0.05) 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2.5rem 2.5rem 2rem;
+    margin-bottom: 2.5rem;
+  }
+  .hero .subtitle { color: var(--text-dim); margin-top: 0.5rem; font-size: 1rem; }
+  .hero .tags { margin-top: 1.2rem; }
+
+  /* ── Step list ── */
+  .steps { counter-reset: steps; list-style: none; margin-left: 0; }
+  .steps li { counter-increment: steps; display: flex; gap: 1rem; margin: 0.9rem 0; }
+  .steps li::before {
+    content: counter(steps);
+    min-width: 26px; height: 26px;
+    background: var(--accent);
+    color: #000;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    margin-top: 2px; flex-shrink: 0;
+  }
+
+  /* ── Section divider ── */
+  .chapter-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.3rem;
+  }
+
+  hr { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  @media (max-width: 900px) {
+    nav { display: none; }
+    main { padding: 2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+<!-- ═══════════════════════════════ SIDEBAR ═══════════════════════════════ -->
+<nav>
+  <div class="nav-logo">
+    <h1>WebSockets</h1>
+    <p>Complete Study Notes</p>
+  </div>
+
+  <div class="nav-section">Foundations</div>
+  <a href="#s1">1. What are WebSockets?</a>
+  <a href="#s2">2. HTTP vs WebSocket</a>
+  <a href="#s3">3. The Handshake</a>
+  <a href="#s4">4. Connection Lifecycle</a>
+
+  <div class="nav-section">Browser API</div>
+  <a href="#s5">5. Creating a Connection</a>
+  <a href="#s6">6. The Four Events</a>
+  <a href="#s7">7. readyState</a>
+  <a href="#s8">8. Sending Data</a>
+  <a href="#s9">9. Receiving Data</a>
+
+  <div class="nav-section">Server Side</div>
+  <a href="#s10">10. Node.js + ws library</a>
+  <a href="#s11">11. Server Events</a>
+  <a href="#s12">12. Broadcasting</a>
+
+  <div class="nav-section">Message Design</div>
+  <a href="#s13">13. JSON Protocol Design</a>
+  <a href="#s14">14. Message Types</a>
+  <a href="#s15">15. Message IDs</a>
+
+  <div class="nav-section">Basic Chat App</div>
+  <a href="#s16">16. Full Basic Example</a>
+  <a href="#s17">17. User Join &amp; Leave</a>
+  <a href="#s18">18. Rooms / Channels</a>
+
+  <div class="nav-section">Intermediate</div>
+  <a href="#s19">19. Typing Indicators</a>
+  <a href="#s20">20. Presence &amp; Online Status</a>
+  <a href="#s21">21. Delivery Receipts</a>
+  <a href="#s22">22. Message History</a>
+
+  <div class="nav-section">Reliability</div>
+  <a href="#s23">23. Reconnection Logic</a>
+  <a href="#s24">24. Heartbeat / Ping-Pong</a>
+  <a href="#s25">25. Error Handling</a>
+
+  <div class="nav-section">Advanced</div>
+  <a href="#s26">26. Binary Data</a>
+  <a href="#s27">27. Security</a>
+  <a href="#s28">28. Common Pitfalls</a>
+  <a href="#s29">29. Quick Reference</a>
+</nav>
+
+<!-- ═══════════════════════════════ MAIN ═══════════════════════════════ -->
+<main>
+
+  <div class="hero">
+    <div class="chapter-tag">Study Guide</div>
+    <h1>WebSockets</h1>
+    <p class="subtitle">Everything you need to build real-time applications — from the first handshake to production-ready chat.</p>
+    <div class="tags">
+      <span class="badge badge-blue">Browser API</span>
+      <span class="badge badge-green">Node.js</span>
+      <span class="badge badge-purple">Real-Time</span>
+      <span class="badge badge-orange">Messaging App</span>
+    </div>
+  </div>
+
+
+<!-- ──────────────── SECTION 1 ──────────────── -->
+<div id="s1">
+  <div class="chapter-tag">Chapter 1 · Foundations</div>
+  <h2>1. What are WebSockets?</h2>
+
+  <p>A <strong>WebSocket</strong> is a communication protocol that provides a <em>persistent, full-duplex channel</em> between a browser (or any client) and a server over a single TCP connection.</p>
+
+  <p>In plain English: once a WebSocket connection is open, <strong>both sides can send messages to each other at any time</strong>, without either side having to ask first. The connection stays alive until one side deliberately closes it.</p>
+
+  <h3>Why do we need it?</h3>
+  <p>The web was built on HTTP, which is <strong>request-response</strong>: the browser asks, the server answers, and the conversation ends. This works great for loading pages or fetching data. But it's terrible for real-time apps because:</p>
+  <ul>
+    <li>The server cannot push data to the client unless the client asks</li>
+    <li>Every HTTP request has overhead (headers, new connection setup)</li>
+    <li>Polling (asking every second) wastes resources and adds latency</li>
+  </ul>
+
+  <p>WebSockets solve this by keeping the door permanently open so the server can shout through it whenever something happens.</p>
+
+  <h3>What WebSockets are perfect for</h3>
+  <ul>
+    <li>Chat applications</li>
+    <li>Live notifications</li>
+    <li>Multiplayer games</li>
+    <li>Collaborative editing (like Google Docs)</li>
+    <li>Live sports scores or stock tickers</li>
+    <li>Real-time dashboards</li>
+  </ul>
+
+  <div class="callout info">
+    <div class="callout-title">Key Insight</div>
+    WebSockets are not a replacement for HTTP. They work <em>alongside</em> it. You still use HTTP to load your web page, fetch REST APIs, upload files. You use WebSockets specifically for the parts that need to be real-time and bidirectional.
+  </div>
+</div>
+
+
+<!-- ──────────────── SECTION 2 ──────────────── -->
+<div id="s2">
+  <h2>2. HTTP vs WebSocket</h2>
+
+  <table>
+    <tr>
+      <th>Property</th>
+      <th>HTTP</th>
+      <th>WebSocket</th>
+    </tr>
+    <tr>
+      <td>Direction</td>
+      <td>One way per exchange (client → server, server → client)</td>
+      <td>Full duplex (both ways simultaneously)</td>
+    </tr>
+    <tr>
+      <td>Persistence</td>
+      <td>Connection closes after response</td>
+      <td>Connection stays open indefinitely</td>
+    </tr>
+    <tr>
+      <td>Server push?</td>
+      <td>No — client must ask first</td>
+      <td>Yes — server can push anytime</td>
+    </tr>
+    <tr>
+      <td>Overhead per message</td>
+      <td>High (headers ~500 bytes each request)</td>
+      <td>Very low (2–10 bytes per frame)</td>
+    </tr>
+    <tr>
+      <td>Protocol</td>
+      <td>HTTP/1.1, HTTP/2</td>
+      <td>ws:// or wss://</td>
+    </tr>
+    <tr>
+      <td>Port</td>
+      <td>80 (http) / 443 (https)</td>
+      <td>Same ports — 80 / 443</td>
+    </tr>
+    <tr>
+      <td>Use case</td>
+      <td>Loading pages, REST APIs, file upload</td>
+      <td>Chat, games, live data</td>
+    </tr>
+  </table>
+
+  <div class="diagram">
+    <pre>
+<span class="hi">HTTP (Request-Response)</span>
+
+  ──────────────────────────────────────────────
+  Client                          Server
+  │─── GET /messages ─────────────→│
+  │←── 200 OK [data] ──────────────│   connection closes
+  │                                │
+  │─── GET /messages ─────────────→│   1 second later
+  │←── 200 OK [data] ──────────────│   connection closes
+  │                                │
+  │─── GET /messages ─────────────→│   1 second later...
+  │←── 200 OK [data] ──────────────│   (polling is wasteful)
+  
+<span class="hi">WebSocket (Persistent)</span>
+──────────────────────────────────────────────
+Client                          Server
+  │─── HTTP Upgrade ───────────────→│
+  │←── 101 Switching Protocols ─────│   <span class="grn">connection open</span>
+  │                                 │
+  │←── "Alice joined" ──────────────│   server pushes
+  │─── "Hello!" ───────────────────→│   client sends
+  │←── "Bob: Hello back!" ──────────│   server pushes
+  │←── "Carol: Hi everyone!" ───────│   server pushes
+  │                                 │
+  │─── close ──────────────────────→│   <span class="org">connection closed</span>
+</div>
+</pre>
+</div>
+
+
+<!-- ──────────────── SECTION 3 ──────────────── -->
+<div id="s3">
+  <h2>3. The Handshake</h2>
+
+  <p>A WebSocket connection always starts as an <strong>HTTP request</strong>. The client sends a special HTTP request asking to "upgrade" the connection to WebSocket protocol. If the server agrees, both sides switch to the WebSocket protocol on the same TCP connection.</p>
+
+  <h3>Step by step</h3>
+  <ol class="steps">
+    <li>Browser sends an HTTP GET request with special headers requesting a protocol upgrade</li>
+    <li>Server responds with HTTP 101 "Switching Protocols" if it supports WebSockets</li>
+    <li>Both sides now speak WebSocket — the HTTP connection has been repurposed</li>
+    <li>Either side can now send "frames" (WebSocket's unit of data) at any time</li>
+  </ol>
+
+  <h3>What the upgrade request looks like</h3>
+  <div class="pre-label">HTTP Upgrade Request (sent by browser)</div>
+  <pre><code>GET /chat HTTP/1.1
+Host: example.com
+<span class="prop">Upgrade:</span> <span class="str">websocket</span>
+<span class="prop">Connection:</span> <span class="str">Upgrade</span>
+<span class="prop">Sec-WebSocket-Key:</span> <span class="str">dGhlIHNhbXBsZSBub25jZQ==</span>
+<span class="prop">Sec-WebSocket-Version:</span> <span class="num">13</span></code></pre>
+
+  <div class="pre-label">Server Response</div>
+  <pre><code>HTTP/1.1 101 Switching Protocols
+<span class="prop">Upgrade:</span> <span class="str">websocket</span>
+<span class="prop">Connection:</span> <span class="str">Upgrade</span>
+<span class="prop">Sec-WebSocket-Accept:</span> <span class="str">s3pPLMBiTxaQ9kYGzzhZRbK+xOo=</span></code></pre>
+
+  <div class="callout tip">
+    <div class="callout-title">You Don't Write This</div>
+    You never write this handshake code yourself. The browser and the <code>ws</code> library on the server handle it automatically when you use the WebSocket API. Understanding it just helps you debug network issues.
+  </div>
+
+  <h3>ws:// vs wss://</h3>
+  <table>
+    <tr><th>Protocol</th><th>Meaning</th><th>Use when</th></tr>
+    <tr><td><code>ws://</code></td><td>Unencrypted WebSocket</td><td>Local development only</td></tr>
+    <tr><td><code>wss://</code></td><td>WebSocket over TLS (encrypted)</td><td>Always in production</td></tr>
+  </table>
+  <p><code>wss://</code> is the WebSocket equivalent of <code>https://</code>. It piggybacks on port 443 and encrypts all data. Never use <code>ws://</code> in production — passwords and messages would be sent in plain text.</p>
+</div>
+
+
+<!-- ──────────────── SECTION 4 ──────────────── -->
+<div id="s4">
+  <h2>4. Connection Lifecycle</h2>
+
+  <p>Every WebSocket connection goes through exactly four stages:</p>
+
+  <div class="diagram">
+<span class="acc">CONNECTING</span>  →  <span class="grn">OPEN</span>  →  <span class="org">CLOSING</span>  →  <span class="hi">CLOSED</span>
+
+  CONNECTING   Handshake in progress. Can't send messages yet.
+  OPEN         Connection established. Messages flow freely.
+  CLOSING      Either side initiated a close. Finishing up.
+  CLOSED       Connection fully terminated.
+  </div>
+
+  <p>The corresponding numeric values (important for code checks) are:</p>
+
+  <table>
+    <tr><th>State</th><th>Value</th><th>Meaning</th></tr>
+    <tr><td><code>CONNECTING</code></td><td><code>0</code></td><td>Handshake in progress</td></tr>
+    <tr><td><code>OPEN</code></td><td><code>1</code></td><td>Connected, can send/receive</td></tr>
+    <tr><td><code>CLOSING</code></td><td><code>2</code></td><td>Close handshake started</td></tr>
+    <tr><td><code>CLOSED</code></td><td><code>3</code></td><td>Connection terminated</td></tr>
+  </table>
+</div>
+
+
+<!-- ──────────────── SECTION 5 ──────────────── -->
+<div id="s5">
+  <div class="chapter-tag">Chapter 2 · Browser API</div>
+  <h2>5. Creating a Connection</h2>
+
+  <p>In the browser, you create a WebSocket with one line:</p>
+
+  <pre><code><span class="kw">const</span> ws <span class="op">=</span> <span class="kw">new</span> <span class="cl">WebSocket</span>(<span class="str">'ws://localhost:8080'</span>);
+<span class="cmt">// or for production:</span>
+<span class="kw">const</span> ws <span class="op">=</span> <span class="kw">new</span> <span class="cl">WebSocket</span>(<span class="str">'wss://your-server.com/chat'</span>);</code></pre>
+
+  <p>The moment this line runs, the browser begins the handshake. The <code>ws</code> object is returned immediately (CONNECTING state), even before the connection is established. <strong>Do not try to send messages immediately</strong> — wait for the <code>open</code> event.</p>
+
+  <h3>Optional: Subprotocols</h3>
+  <pre><code><span class="kw">const</span> ws <span class="op">=</span> <span class="kw">new</span> <span class="cl">WebSocket</span>(<span class="str">'wss://example.com'</span>, <span class="str">'json'</span>);
+<span class="cmt">// You can pass a subprotocol name as the second argument.</span>
+<span class="cmt">// Both client and server must agree on the same subprotocol.</span>
+<span class="cmt">// For most apps you don't need this — just use JSON in your messages.</span></code></pre>
+</div>
+
+
+<!-- ──────────────── SECTION 6 ──────────────── -->
+<div id="s6">
+  <h2>6. The Four Events</h2>
+
+  <p>The entire browser WebSocket API revolves around four events. Master these and you've mastered the client side.</p>
+
+  <h3>onopen — connection established</h3>
+  <pre><code>ws.<span class="prop">onopen</span> <span class="op">=</span> <span class="kw">function</span>(event) {
+  console.<span class="fn">log</span>(<span class="str">'Connected!'</span>);
+  <span class="cmt">// Safe to send messages now</span>
+  ws.<span class="fn">send</span>(<span class="str">'Hello server!'</span>);
+};</code></pre>
+
+  <div class="callout tip">
+    <div class="callout-title">Best Practice</div>
+    Do all your initial setup here — send an authentication token, set a "connected" flag in your app state, enable the send button in your UI.
+  </div>
+
+  <h3>onmessage — data received from server</h3>
+  <pre><code>ws.<span class="prop">onmessage</span> <span class="op">=</span> <span class="kw">function</span>(event) {
+  <span class="cmt">// event.data contains the message</span>
+  console.<span class="fn">log</span>(<span class="str">'Received:'</span>, event.<span class="prop">data</span>);
+
+  <span class="cmt">// If server sends JSON strings:</span>
+  <span class="kw">const</span> msg <span class="op">=</span> JSON.<span class="fn">parse</span>(event.<span class="prop">data</span>);
+  console.<span class="fn">log</span>(msg.<span class="prop">type</span>, msg.<span class="prop">text</span>);
+};</code></pre>
+
+  <h3>onclose — connection closed</h3>
+  <pre><code>ws.<span class="prop">onclose</span> <span class="op">=</span> <span class="kw">function</span>(event) {
+  <span class="cmt">// event.code    — numeric close code (see table below)</span>
+  <span class="cmt">// event.reason  — human-readable reason string</span>
+  <span class="cmt">// event.wasClean — true if closed gracefully</span>
+
+  console.<span class="fn">log</span>(<span class="str">'Closed. Code:'</span>, event.<span class="prop">code</span>, <span class="str">'Reason:'</span>, event.<span class="prop">reason</span>);
+
+  <span class="kw">if</span> (!event.<span class="prop">wasClean</span>) {
+    <span class="cmt">// Connection dropped unexpectedly — try to reconnect</span>
+    <span class="fn">scheduleReconnect</span>();
+  }
+};</code></pre>
+
+  <h4>Common Close Codes</h4>
+  <table>
+    <tr><th>Code</th><th>Meaning</th></tr>
+    <tr><td><code>1000</code></td><td>Normal closure — everything went fine</td></tr>
+    <tr><td><code>1001</code></td><td>Going away — page navigated away or server shutting down</td></tr>
+    <tr><td><code>1006</code></td><td>Abnormal closure — connection dropped without close frame (network issue)</td></tr>
+    <tr><td><code>1008</code></td><td>Policy violation — e.g. server rejected authentication</td></tr>
+    <tr><td><code>1011</code></td><td>Server error — unexpected server condition</td></tr>
+  </table>
+
+  <h3>onerror — an error occurred</h3>
+  <pre><code>ws.<span class="prop">onerror</span> <span class="op">=</span> <span class="kw">function</span>(event) {
+  <span class="cmt">// NOTE: The error event is very vague by design (security reasons).</span>
+  <span class="cmt">// You won't get much info here. The onclose event that follows</span>
+  <span class="cmt">// usually has more context (code, reason).</span>
+  console.<span class="fn">error</span>(<span class="str">'WebSocket error'</span>, event);
+};</code></pre>
+
+  <div class="callout warn">
+    <div class="callout-title">Order of Events</div>
+    <code>onerror</code> is <em>always</em> followed by <code>onclose</code>. Never do your cleanup in <code>onerror</code> — do it in <code>onclose</code>, which is always called. An error does not always mean the connection closes; but when it does, <code>onclose</code> fires immediately after.
+  </div>
+
+  <h3>addEventListener (the preferred modern way)</h3>
+  <p>Instead of assigning <code>ws.onmessage = ...</code>, you can use <code>addEventListener</code>, which lets you attach multiple handlers:</p>
+  <pre><code>ws.<span class="fn">addEventListener</span>(<span class="str">'open'</span>,    <span class="kw">function</span>(e) { <span class="fn">handleOpen</span>(e); });
+ws.<span class="fn">addEventListener</span>(<span class="str">'message'</span>, <span class="kw">function</span>(e) { <span class="fn">handleMessage</span>(e); });
+ws.<span class="fn">addEventListener</span>(<span class="str">'close'</span>,   <span class="kw">function</span>(e) { <span class="fn">handleClose</span>(e); });
+ws.<span class="fn">addEventListener</span>(<span class="str">'error'</span>,   <span class="kw">function</span>(e) { <span class="fn">handleError</span>(e); });</code></pre>
+</div>
+
+
+<!-- ──────────────── SECTION 7 ──────────────── -->
+<div id="s7">
+  <h2>7. readyState</h2>
+
+  <p><code>ws.readyState</code> tells you the current state of the connection at any moment. Always check it before sending.</p>
+
+  <pre><code><span class="cmt">// WRONG — may throw if connection isn't open yet</span>
+ws.<span class="fn">send</span>(<span class="str">'Hello'</span>);
+
+<span class="cmt">// RIGHT — always check readyState first</span>
+<span class="kw">if</span> (ws.<span class="prop">readyState</span> <span class="op">===</span> WebSocket.<span class="prop">OPEN</span>) {
+  ws.<span class="fn">send</span>(<span class="str">'Hello'</span>);
+} <span class="kw">else</span> {
+  console.<span class="fn">warn</span>(<span class="str">'Cannot send — not connected'</span>);
+}</code></pre>
+
+  <div class="callout info">
+    <div class="callout-title">Numeric Equivalents</div>
+    <code>WebSocket.CONNECTING === 0</code>, <code>WebSocket.OPEN === 1</code>, <code>WebSocket.CLOSING === 2</code>, <code>WebSocket.CLOSED === 3</code>. You can use either the named constant or the number — they're identical.
+  </div>
+</div>
+
+
+<!-- ──────────────── SECTION 8 ──────────────── -->
+<div id="s8">
+  <h2>8. Sending Data</h2>
+
+  <p><code>ws.send(data)</code> is the only method you use to send data. It accepts:</p>
+
+  <h3>Sending a string</h3>
+  <pre><code>ws.<span class="fn">send</span>(<span class="str">'Hello!'</span>);</code></pre>
+
+  <h3>Sending JSON (most common in chat apps)</h3>
+  <pre><code><span class="cmt">// Always stringify objects before sending</span>
+<span class="kw">const</span> message <span class="op">=</span> {
+  <span class="prop">type</span>: <span class="str">'chat'</span>,
+  <span class="prop">text</span>: <span class="str">'Hello everyone!'</span>,
+  <span class="prop">from</span>: <span class="str">'Alice'</span>,
+  <span class="prop">timestamp</span>: Date.<span class="fn">now</span>()
+};
+
+ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>(message));</code></pre>
+
+  <h3>Closing intentionally</h3>
+  <pre><code><span class="cmt">// Normal graceful close (code 1000)</span>
+ws.<span class="fn">close</span>();
+
+<span class="cmt">// Close with a reason</span>
+ws.<span class="fn">close</span>(<span class="num">1000</span>, <span class="str">'User logged out'</span>);</code></pre>
+
+  <h3>Buffered Amount</h3>
+  <pre><code><span class="cmt">// ws.bufferedAmount tells you how many bytes are queued to be sent</span>
+<span class="cmt">// Useful for flow control in high-throughput apps</span>
+<span class="kw">if</span> (ws.<span class="prop">bufferedAmount</span> <span class="op">===</span> <span class="num">0</span>) {
+  <span class="cmt">// Safe to send more — the queue is empty</span>
+  ws.<span class="fn">send</span>(data);
+}</code></pre>
+</div>
+
+
+<!-- ──────────────── SECTION 9 ──────────────── -->
+<div id="s9">
+  <h2>9. Receiving Data</h2>
+
+  <p>All incoming data arrives through <code>onmessage</code>. The key property is <code>event.data</code>.</p>
+
+  <pre><code>ws.<span class="prop">onmessage</span> <span class="op">=</span> <span class="kw">function</span>(event) {
+  <span class="kw">const</span> raw <span class="op">=</span> event.<span class="prop">data</span>;
+
+  <span class="cmt">// If server sends plain strings:</span>
+  console.<span class="fn">log</span>(raw); <span class="cmt">// "Hello!"</span>
+
+  <span class="cmt">// If server sends JSON strings (most common):</span>
+  <span class="kw">try</span> {
+    <span class="kw">const</span> msg <span class="op">=</span> JSON.<span class="fn">parse</span>(raw);
+    <span class="fn">handleMessage</span>(msg);
+  } <span class="kw">catch</span>(e) {
+    console.<span class="fn">error</span>(<span class="str">'Invalid JSON received'</span>, raw);
+  }
+};</code></pre>
+
+  <h3>A clean message dispatcher pattern</h3>
+  <pre><code>ws.<span class="prop">onmessage</span> <span class="op">=</span> <span class="kw">function</span>(event) {
+  <span class="kw">const</span> msg <span class="op">=</span> JSON.<span class="fn">parse</span>(event.<span class="prop">data</span>);
+
+  <span class="cmt">// Route by message type</span>
+  <span class="kw">switch</span> (msg.<span class="prop">type</span>) {
+    <span class="kw">case</span> <span class="str">'chat'</span>:
+      <span class="fn">displayMessage</span>(msg);
+      <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="str">'typing'</span>:
+      <span class="fn">showTypingIndicator</span>(msg.<span class="prop">from</span>);
+      <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="str">'join'</span>:
+      <span class="fn">addUserToList</span>(msg.<span class="prop">user</span>);
+      <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="str">'leave'</span>:
+      <span class="fn">removeUserFromList</span>(msg.<span class="prop">user</span>);
+      <span class="kw">break</span>;
+    <span class="kw">default</span>:
+      console.<span class="fn">warn</span>(<span class="str">'Unknown message type:'</span>, msg.<span class="prop">type</span>);
+  }
+};</code></pre>
+
+  <p>This switch-based dispatcher pattern is the standard approach for all WebSocket apps. As your app grows, the <code>type</code> field routes messages to the right handler.</p>
+</div>
+
+
+<!-- ──────────────── SECTION 10 ──────────────── -->
+<div id="s10">
+  <div class="chapter-tag">Chapter 3 · Server Side</div>
+  <h2>10. Node.js + ws Library</h2>
+
+  <p>On the server side, the most popular Node.js library is <code>ws</code>. It's minimal, fast, and close to the metal.</p>
+
+  <h3>Installation</h3>
+  <pre><code>npm init -y
+npm install ws</code></pre>
+
+  <h3>Minimal server</h3>
+  <pre><code><span class="kw">const</span> { WebSocketServer } <span class="op">=</span> require(<span class="str">'ws'</span>);
+
+<span class="cmt">// Create server on port 8080</span>
+<span class="kw">const</span> wss <span class="op">=</span> <span class="kw">new</span> <span class="cl">WebSocketServer</span>({ port: <span class="num">8080</span> });
+
+wss.<span class="fn">on</span>(<span class="str">'connection'</span>, <span class="kw">function</span>(ws) {
+  <span class="cmt">// 'ws' here is a single client's socket (not the server)</span>
+  console.<span class="fn">log</span>(<span class="str">'A client connected'</span>);
+
+  ws.<span class="fn">on</span>(<span class="str">'message'</span>, <span class="kw">function</span>(data) {
+    console.<span class="fn">log</span>(<span class="str">'Received:'</span>, data.<span class="fn">toString</span>());
+    ws.<span class="fn">send</span>(<span class="str">'Echo: '</span> <span class="op">+</span> data);
+  });
+
+  ws.<span class="fn">on</span>(<span class="str">'close'</span>, <span class="kw">function</span>() {
+    console.<span class="fn">log</span>(<span class="str">'Client disconnected'</span>);
+  });
+});
+
+console.<span class="fn">log</span>(<span class="str">'Server running on ws://localhost:8080'</span>);</code></pre>
+
+  <div class="callout info">
+    <div class="callout-title">Naming Convention</div>
+    By convention, <code>wss</code> refers to the <em>server</em> (WebSocketServer), and <code>ws</code> refers to an individual client socket. Don't confuse the two — <code>wss.clients</code> is a Set of all connected sockets; <code>ws.send()</code> sends to one specific client.
+  </div>
+
+  <h3>Combining with HTTP (Express)</h3>
+  <p>Usually you want both an HTTP server (for serving your HTML page) and a WebSocket server. Here's how to run both on the same port:</p>
+  <pre><code><span class="kw">const</span> express <span class="op">=</span> require(<span class="str">'express'</span>);
+<span class="kw">const</span> { createServer } <span class="op">=</span> require(<span class="str">'http'</span>);
+<span class="kw">const</span> { WebSocketServer } <span class="op">=</span> require(<span class="str">'ws'</span>);
+
+<span class="kw">const</span> app <span class="op">=</span> express();
+app.<span class="fn">use</span>(express.<span class="fn">static</span>(<span class="str">'public'</span>)); <span class="cmt">// serve your HTML files</span>
+
+<span class="kw">const</span> server <span class="op">=</span> <span class="fn">createServer</span>(app);
+<span class="kw">const</span> wss <span class="op">=</span> <span class="kw">new</span> <span class="cl">WebSocketServer</span>({ server }); <span class="cmt">// attach to same server</span>
+
+wss.<span class="fn">on</span>(<span class="str">'connection'</span>, <span class="kw">function</span>(ws) {
+  <span class="cmt">// handle connections...</span>
+});
+
+server.<span class="fn">listen</span>(<span class="num">3000</span>, () <span class="op">=></span> {
+  console.<span class="fn">log</span>(<span class="str">'HTTP + WS server on port 3000'</span>);
+});</code></pre>
+</div>
+
+
+<!-- ──────────────── SECTION 11 ──────────────── -->
+<div id="s11">
+  <h2>11. Server Events</h2>
+
+  <p>The server has its own events on <code>wss</code>, and each connected client has events on its individual <code>ws</code> socket.</p>
+
+  <h3>Server-level events (on wss)</h3>
+  <pre><code><span class="cmt">// Fires when a new client connects</span>
+wss.<span class="fn">on</span>(<span class="str">'connection'</span>, <span class="kw">function</span>(ws, request) {
+  <span class="cmt">// ws     = the individual client socket</span>
+  <span class="cmt">// request = the HTTP upgrade request (has URL, headers, IP etc.)</span>
+
+  <span class="kw">const</span> ip <span class="op">=</span> request.<span class="prop">socket</span>.<span class="prop">remoteAddress</span>;
+  console.<span class="fn">log</span>(<span class="str">'New connection from'</span>, ip);
+});
+
+<span class="cmt">// Server error (rare)</span>
+wss.<span class="fn">on</span>(<span class="str">'error'</span>, <span class="kw">function</span>(error) {
+  console.<span class="fn">error</span>(<span class="str">'Server error:'</span>, error);
+});</code></pre>
+
+  <h3>Client socket events (on ws, inside the connection handler)</h3>
+  <pre><code>wss.<span class="fn">on</span>(<span class="str">'connection'</span>, <span class="kw">function</span>(ws) {
+
+  ws.<span class="fn">on</span>(<span class="str">'message'</span>, <span class="kw">function</span>(rawData, isBinary) {
+    <span class="kw">const</span> text <span class="op">=</span> isBinary ? rawData : rawData.<span class="fn">toString</span>();
+    console.<span class="fn">log</span>(<span class="str">'Message:'</span>, text);
+  });
+
+  ws.<span class="fn">on</span>(<span class="str">'close'</span>, <span class="kw">function</span>(code, reason) {
+    console.<span class="fn">log</span>(<span class="str">'Client closed. Code:'</span>, code, <span class="str">'Reason:'</span>, reason.<span class="fn">toString</span>());
+  });
+
+  ws.<span class="fn">on</span>(<span class="str">'error'</span>, <span class="kw">function</span>(err) {
+    <span class="cmt">// Handle per-client errors — important! Otherwise one bad client</span>
+    <span class="cmt">// can crash the entire server process.</span>
+    console.<span class="fn">error</span>(<span class="str">'Client error:'</span>, err);
+  });
+
+  ws.<span class="fn">on</span>(<span class="str">'ping'</span>, <span class="kw">function</span>() { <span class="cmt">/* automatic pong is sent by the ws library */</span> });
+  ws.<span class="fn">on</span>(<span class="str">'pong'</span>, <span class="kw">function</span>() { <span class="cmt">/* client responded to our ping — still alive */</span> });
+});</code></pre>
+
+  <div class="callout danger">
+    <div class="callout-title">Critical: Always Handle Client Errors on the Server</div>
+    If you don't attach an <code>error</code> handler to each <code>ws</code> socket, a network error from one client will throw an <em>unhandled error</em> that crashes your entire Node.js process. Always add <code>ws.on('error', () => {})</code> at minimum.
+  </div>
+</div>
+
+
+<!-- ──────────────── SECTION 12 ──────────────── -->
+<div id="s12">
+  <h2>12. Broadcasting</h2>
+
+  <p>Broadcasting means sending a message to <em>multiple</em> clients. This is the most common server-side pattern in any real-time app.</p>
+
+  <h3>Broadcast to everyone</h3>
+  <pre><code><span class="kw">function</span> <span class="fn">broadcast</span>(data) {
+  <span class="kw">const</span> message <span class="op">=</span> JSON.<span class="fn">stringify</span>(data);
+
+  wss.<span class="prop">clients</span>.<span class="fn">forEach</span>(<span class="kw">function</span>(client) {
+    <span class="kw">if</span> (client.<span class="prop">readyState</span> <span class="op">===</span> WebSocket.<span class="prop">OPEN</span>) {
+      client.<span class="fn">send</span>(message);
+    }
+  });
+}</code></pre>
+
+  <h3>Broadcast to everyone except the sender</h3>
+  <pre><code><span class="kw">function</span> <span class="fn">broadcastExcept</span>(senderWs, data) {
+  <span class="kw">const</span> message <span class="op">=</span> JSON.<span class="fn">stringify</span>(data);
+
+  wss.<span class="prop">clients</span>.<span class="fn">forEach</span>(<span class="kw">function</span>(client) {
+    <span class="kw">if</span> (client <span class="op">!==</span> senderWs <span class="op">&&</span> client.<span class="prop">readyState</span> <span class="op">===</span> WebSocket.<span class="prop">OPEN</span>) {
+      client.<span class="fn">send</span>(message);
+    }
+  });
+}</code></pre>
+
+  <h3>Send to one specific client</h3>
+  <pre><code><span class="cmt">// Keep track of clients in a Map:</span>
+<span class="kw">const</span> clients <span class="op">=</span> <span class="kw">new</span> <span class="cl">Map</span>(); <span class="cmt">// userId -> ws socket</span>
+
+<span class="kw">function</span> <span class="fn">sendToUser</span>(userId, data) {
+  <span class="kw">const</span> ws <span class="op">=</span> clients.<span class="fn">get</span>(userId);
+  <span class="kw">if</span> (ws <span class="op">&&</span> ws.<span class="prop">readyState</span> <span class="op">===</span> WebSocket.<span class="prop">OPEN</span>) {
+    ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>(data));
+  }
+}</code></pre>
+
+  <h3>How clients is managed</h3>
+  <pre><code>wss.<span class="fn">on</span>(<span class="str">'connection'</span>, <span class="kw">function</span>(ws) {
+  ws.<span class="fn">on</span>(<span class="str">'message'</span>, <span class="kw">function</span>(raw) {
+    <span class="kw">const</span> msg <span class="op">=</span> JSON.<span class="fn">parse</span>(raw);
+
+    <span class="kw">if</span> (msg.<span class="prop">type</span> <span class="op">===</span> <span class="str">'join'</span>) {
+      ws.<span class="prop">userId</span> <span class="op">=</span> msg.<span class="prop">userId</span>; <span class="cmt">// attach metadata to the socket object</span>
+      clients.<span class="fn">set</span>(msg.<span class="prop">userId</span>, ws);
+    }
+  });
+
+  ws.<span class="fn">on</span>(<span class="str">'close'</span>, <span class="kw">function</span>() {
+    clients.<span class="fn">delete</span>(ws.<span class="prop">userId</span>); <span class="cmt">// clean up when client leaves</span>
+  });
+});</code></pre>
+</div>
+
+
+<!-- ──────────────── SECTION 13 ──────────────── -->
+<div id="s13">
+  <div class="chapter-tag">Chapter 4 · Message Design</div>
+  <h2>13. JSON Protocol Design</h2>
+
+  <p>The most important design decision in any WebSocket app is: <strong>what does a message look like?</strong> Getting this right early saves massive pain later.</p>
+
+  <h3>The envelope pattern</h3>
+  <p>Every message should have a <code>type</code> field that tells both sides what kind of message this is. Think of it as an envelope label.</p>
+
+  <pre><code><span class="cmt">// Every message follows this shape:</span>
+{
+  <span class="str">"type"</span>: <span class="str">"the_event_name"</span>,   <span class="cmt">// REQUIRED — what kind of event</span>
+  <span class="str">"id"</span>:   <span class="str">"unique-uuid"</span>,        <span class="cmt">// optional — for tracking/acks</span>
+  <span class="str">"timestamp"</span>: <span class="num">1710000000000</span>,   <span class="cmt">// optional — when it was sent</span>
+  <span class="cmt">// ...payload fields specific to this type</span>
+}</code></pre>
+
+  <h3>Real-world example message types for a chat app</h3>
+  <pre><code><span class="cmt">// Client → Server</span>
+{ <span class="str">"type"</span>: <span class="str">"chat"</span>,    <span class="str">"text"</span>: <span class="str">"Hello!"</span>, <span class="str">"roomId"</span>: <span class="str">"general"</span> }
+{ <span class="str">"type"</span>: <span class="str">"join"</span>,    <span class="str">"username"</span>: <span class="str">"Alice"</span>, <span class="str">"roomId"</span>: <span class="str">"general"</span> }
+{ <span class="str">"type"</span>: <span class="str">"leave"</span>,   <span class="str">"roomId"</span>: <span class="str">"general"</span> }
+{ <span class="str">"type"</span>: <span class="str">"typing"</span>,  <span class="str">"roomId"</span>: <span class="str">"general"</span> }
+{ <span class="str">"type"</span>: <span class="str">"ping"</span> }
+
+<span class="cmt">// Server → Client</span>
+{ <span class="str">"type"</span>: <span class="str">"chat"</span>,    <span class="str">"from"</span>: <span class="str">"Bob"</span>, <span class="str">"text"</span>: <span class="str">"Hi!"</span>, <span class="str">"timestamp"</span>: <span class="num">1710000000000</span> }
+{ <span class="str">"type"</span>: <span class="str">"join"</span>,    <span class="str">"user"</span>: <span class="str">"Alice"</span>, <span class="str">"users"</span>: [<span class="str">"Alice"</span>,<span class="str">"Bob"</span>] }
+{ <span class="str">"type"</span>: <span class="str">"leave"</span>,   <span class="str">"user"</span>: <span class="str">"Alice"</span> }
+{ <span class="str">"type"</span>: <span class="str">"typing"</span>,  <span class="str">"from"</span>: <span class="str">"Bob"</span> }
+{ <span class="str">"type"</span>: <span class="str">"error"</span>,   <span class="str">"code"</span>: <span class="num">403</span>, <span class="str">"message"</span>: <span class="str">"Not in this room"</span> }
+{ <span class="str">"type"</span>: <span class="str">"pong"</span> }</code></pre>
+
+  <div class="callout tip">
+    <div class="callout-title">Design Tip</div>
+    Design your message protocol before writing any code. Write it out as a simple list like above. This becomes your contract between client and server, and makes debugging much easier.
+  </div>
+</div>
+
+
+<!-- ──────────────── SECTION 14 ──────────────── -->
+<div id="s14">
+  <h2>14. Message Types Reference</h2>
+
+  <table>
+    <tr><th>Type</th><th>Direction</th><th>Purpose</th><th>Key Fields</th></tr>
+    <tr><td><code>chat</code></td><td>Both</td><td>A chat message</td><td><code>text</code>, <code>from</code>, <code>roomId</code>, <code>timestamp</code></td></tr>
+    <tr><td><code>join</code></td><td>Both</td><td>User joined a room</td><td><code>username</code>, <code>roomId</code>, <code>users[]</code></td></tr>
+    <tr><td><code>leave</code></td><td>Both</td><td>User left a room</td><td><code>username</code>, <code>roomId</code></td></tr>
+    <tr><td><code>typing</code></td><td>Both</td><td>User is typing</td><td><code>from</code>, <code>roomId</code></td></tr>
+    <tr><td><code>stop_typing</code></td><td>Both</td><td>User stopped typing</td><td><code>from</code>, <code>roomId</code></td></tr>
+    <tr><td><code>users</code></td><td>Server→Client</td><td>Current user list</td><td><code>users[]</code></td></tr>
+    <tr><td><code>history</code></td><td>Server→Client</td><td>Past messages on connect</td><td><code>messages[]</code></td></tr>
+    <tr><td><code>ack</code></td><td>Server→Client</td><td>Message delivered</td><td><code>messageId</code></td></tr>
+    <tr><td><code>error</code></td><td>Server→Client</td><td>Something went wrong</td><td><code>code</code>, <code>message</code></td></tr>
+    <tr><td><code>ping</code></td><td>Client→Server</td><td>Keepalive check</td><td>—</td></tr>
+    <tr><td><code>pong</code></td><td>Server→Client</td><td>Reply to ping</td><td>—</td></tr>
+  </table>
+</div>
+
+
+<!-- ──────────────── SECTION 15 ──────────────── -->
+<div id="s15">
+  <h2>15. Message IDs</h2>
+
+  <p>Giving every message a unique ID unlocks several important features: acknowledgments, deduplication, reply threading, and debugging.</p>
+
+  <h3>Generating IDs on the client</h3>
+  <pre><code><span class="cmt">// Simple incrementing counter</span>
+<span class="kw">let</span> msgCounter <span class="op">=</span> <span class="num">0</span>;
+<span class="kw">function</span> <span class="fn">nextId</span>() { <span class="kw">return</span> <span class="str">`msg-${</span>Date.<span class="fn">now</span>()<span class="str">}-${</span><span class="op">++</span>msgCounter<span class="str">}`</span>; }
+
+<span class="cmt">// Usage</span>
+ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>({
+  <span class="prop">type</span>: <span class="str">'chat'</span>,
+  <span class="prop">id</span>:   <span class="fn">nextId</span>(),  <span class="cmt">// "msg-1710000000000-1"</span>
+  <span class="prop">text</span>: <span class="str">'Hello!'</span>
+}));</code></pre>
+
+  <h3>Tracking pending messages</h3>
+  <pre><code><span class="kw">const</span> pending <span class="op">=</span> <span class="kw">new</span> <span class="cl">Map</span>(); <span class="cmt">// id -> { message, timestamp, retries }</span>
+
+<span class="kw">function</span> <span class="fn">sendReliable</span>(msg) {
+  pending.<span class="fn">set</span>(msg.<span class="prop">id</span>, { msg, <span class="prop">sentAt</span>: Date.<span class="fn">now</span>(), <span class="prop">retries</span>: <span class="num">0</span> });
+  ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>(msg));
+}
+
+<span class="cmt">// When server confirms delivery:</span>
+<span class="kw">case</span> <span class="str">'ack'</span>:
+  pending.<span class="fn">delete</span>(msg.<span class="prop">messageId</span>);
+  <span class="fn">markMessageDelivered</span>(msg.<span class="prop">messageId</span>);
+  <span class="kw">break</span>;</code></pre>
+</div>
+
+
+<!-- ──────────────── SECTION 16 ──────────────── -->
+<div id="s16">
+  <div class="chapter-tag">Chapter 5 · Building the App</div>
+  <h2>16. Full Basic Chat — Complete Code</h2>
+
+  <p>This is a complete working chat app. Server file and client file. Study the structure.</p>
+
+  <div class="pre-label">server.js</div>
+  <pre><code><span class="kw">const</span> { WebSocketServer } <span class="op">=</span> require(<span class="str">'ws'</span>);
+<span class="kw">const</span> http     <span class="op">=</span> require(<span class="str">'http'</span>);
+<span class="kw">const</span> fs       <span class="op">=</span> require(<span class="str">'fs'</span>);
+<span class="kw">const</span> path     <span class="op">=</span> require(<span class="str">'path'</span>);
+
+<span class="cmt">// ── HTTP server (serves the HTML file) ──────────────────────</span>
+<span class="kw">const</span> httpServer <span class="op">=</span> http.<span class="fn">createServer</span>((req, res) <span class="op">=></span> {
+  <span class="kw">const</span> file <span class="op">=</span> fs.<span class="fn">readFileSync</span>(path.<span class="fn">join</span>(__dirname, <span class="str">'client.html'</span>));
+  res.<span class="fn">writeHead</span>(<span class="num">200</span>, { <span class="str">'Content-Type'</span>: <span class="str">'text/html'</span> });
+  res.<span class="fn">end</span>(file);
+});
+
+<span class="cmt">// ── State ───────────────────────────────────────────────────</span>
+<span class="kw">const</span> clients  <span class="op">=</span> <span class="kw">new</span> <span class="cl">Map</span>(); <span class="cmt">// socket -> { username }</span>
+<span class="kw">const</span> history  <span class="op">=</span> [];          <span class="cmt">// last 50 messages</span>
+
+<span class="cmt">// ── Helpers ─────────────────────────────────────────────────</span>
+<span class="kw">function</span> <span class="fn">broadcast</span>(data, excludeWs <span class="op">=</span> null) {
+  <span class="kw">const</span> msg <span class="op">=</span> JSON.<span class="fn">stringify</span>(data);
+  wss.<span class="prop">clients</span>.<span class="fn">forEach</span>(c <span class="op">=></span> {
+    <span class="kw">if</span> (c <span class="op">!==</span> excludeWs <span class="op">&&</span> c.<span class="prop">readyState</span> <span class="op">===</span> <span class="num">1</span>) c.<span class="fn">send</span>(msg);
+  });
+}
+
+<span class="kw">function</span> <span class="fn">sendTo</span>(ws, data) {
+  ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>(data));
+}
+
+<span class="kw">function</span> <span class="fn">getUsernames</span>() {
+  <span class="kw">return</span> [...clients.<span class="fn">values</span>()].<span class="fn">map</span>(c <span class="op">=></span> c.<span class="prop">username</span>);
+}
+
+<span class="cmt">// ── WebSocket Server ────────────────────────────────────────</span>
+<span class="kw">const</span> wss <span class="op">=</span> <span class="kw">new</span> <span class="cl">WebSocketServer</span>({ server: httpServer });
+
+wss.<span class="fn">on</span>(<span class="str">'connection'</span>, <span class="kw">function</span>(ws) {
+  console.<span class="fn">log</span>(<span class="str">'Client connected'</span>);
+
+  ws.<span class="fn">on</span>(<span class="str">'error'</span>, console.<span class="prop">error</span>); <span class="cmt">// ALWAYS handle this</span>
+
+  ws.<span class="fn">on</span>(<span class="str">'message'</span>, <span class="kw">function</span>(raw) {
+    <span class="kw">let</span> msg;
+    <span class="kw">try</span> { msg <span class="op">=</span> JSON.<span class="fn">parse</span>(raw); }
+    <span class="kw">catch</span> { <span class="kw">return</span>; } <span class="cmt">// ignore invalid JSON</span>
+
+    <span class="kw">switch</span> (msg.<span class="prop">type</span>) {
+
+      <span class="kw">case</span> <span class="str">'join'</span>: {
+        <span class="kw">const</span> username <span class="op">=</span> msg.<span class="prop">username</span>.<span class="fn">trim</span>().<span class="fn">slice</span>(<span class="num">0</span>, <span class="num">20</span>);
+        clients.<span class="fn">set</span>(ws, { username });
+
+        <span class="cmt">// Send history to the new user</span>
+        <span class="fn">sendTo</span>(ws, { <span class="prop">type</span>: <span class="str">'history'</span>, <span class="prop">messages</span>: history });
+
+        <span class="cmt">// Tell everyone someone joined</span>
+        <span class="fn">broadcast</span>({ <span class="prop">type</span>: <span class="str">'join'</span>, <span class="prop">user</span>: username, <span class="prop">users</span>: <span class="fn">getUsernames</span>() });
+        <span class="kw">break</span>;
+      }
+
+      <span class="kw">case</span> <span class="str">'chat'</span>: {
+        <span class="kw">const</span> sender <span class="op">=</span> clients.<span class="fn">get</span>(ws);
+        <span class="kw">if</span> (!sender) <span class="kw">break</span>; <span class="cmt">// not authenticated</span>
+
+        <span class="kw">const</span> chatMsg <span class="op">=</span> {
+          <span class="prop">type</span>:      <span class="str">'chat'</span>,
+          <span class="prop">id</span>:        msg.<span class="prop">id</span>,
+          <span class="prop">from</span>:      sender.<span class="prop">username</span>,
+          <span class="prop">text</span>:      msg.<span class="prop">text</span>.<span class="fn">slice</span>(<span class="num">0</span>, <span class="num">500</span>), <span class="cmt">// limit length</span>
+          <span class="prop">timestamp</span>: Date.<span class="fn">now</span>()
+        };
+
+        history.<span class="fn">push</span>(chatMsg);
+        <span class="kw">if</span> (history.<span class="prop">length</span> <span class="op">></span> <span class="num">50</span>) history.<span class="fn">shift</span>(); <span class="cmt">// keep last 50</span>
+
+        <span class="fn">broadcast</span>(chatMsg);         <span class="cmt">// send to all (including sender)</span>
+        <span class="fn">sendTo</span>(ws, { <span class="prop">type</span>: <span class="str">'ack'</span>, <span class="prop">messageId</span>: msg.<span class="prop">id</span> }); <span class="cmt">// confirm</span>
+        <span class="kw">break</span>;
+      }
+
+      <span class="kw">case</span> <span class="str">'typing'</span>: {
+        <span class="kw">const</span> sender <span class="op">=</span> clients.<span class="fn">get</span>(ws);
+        <span class="kw">if</span> (sender) <span class="fn">broadcast</span>({ <span class="prop">type</span>: <span class="str">'typing'</span>, <span class="prop">from</span>: sender.<span class="prop">username</span> }, ws);
+        <span class="kw">break</span>;
+      }
+    }
+  });
+
+  ws.<span class="fn">on</span>(<span class="str">'close'</span>, <span class="kw">function</span>() {
+    <span class="kw">const</span> info <span class="op">=</span> clients.<span class="fn">get</span>(ws);
+    clients.<span class="fn">delete</span>(ws);
+    <span class="kw">if</span> (info) {
+      <span class="fn">broadcast</span>({ <span class="prop">type</span>: <span class="str">'leave'</span>, <span class="prop">user</span>: info.<span class="prop">username</span>, <span class="prop">users</span>: <span class="fn">getUsernames</span>() });
+    }
+  });
+});
+
+httpServer.<span class="fn">listen</span>(<span class="num">3000</span>, () <span class="op">=></span> console.<span class="fn">log</span>(<span class="str">'Chat running at http://localhost:3000'</span>));</code></pre>
+
+  <div class="pre-label">client.html (the whole front-end in one file)</div>
+  <pre><code><span class="cmt">&lt;!-- Connect, join, send/receive messages --&gt;</span>
+<span class="kw">&lt;script&gt;</span>
+<span class="kw">const</span> ws <span class="op">=</span> <span class="kw">new</span> <span class="cl">WebSocket</span>(<span class="str">'ws://localhost:3000'</span>);
+<span class="kw">let</span> msgId <span class="op">=</span> <span class="num">0</span>;
+
+ws.<span class="prop">onopen</span> <span class="op">=</span> () <span class="op">=></span> {
+  <span class="cmt">// Send join message with username</span>
+  ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>({ <span class="prop">type</span>: <span class="str">'join'</span>, <span class="prop">username</span>: prompt(<span class="str">'Your name?'</span>) }));
+};
+
+ws.<span class="prop">onmessage</span> <span class="op">=</span> (event) <span class="op">=></span> {
+  <span class="kw">const</span> msg <span class="op">=</span> JSON.<span class="fn">parse</span>(event.<span class="prop">data</span>);
+
+  <span class="kw">switch</span>(msg.<span class="prop">type</span>) {
+    <span class="kw">case</span> <span class="str">'history'</span>:
+      msg.<span class="prop">messages</span>.<span class="fn">forEach</span>(<span class="fn">displayMessage</span>);
+      <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="str">'chat'</span>:
+      <span class="fn">displayMessage</span>(msg);
+      <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="str">'join'</span>:
+      <span class="fn">displaySystem</span>(msg.<span class="prop">user</span> <span class="op">+</span> <span class="str">' joined'</span>);
+      <span class="fn">updateUserList</span>(msg.<span class="prop">users</span>);
+      <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="str">'leave'</span>:
+      <span class="fn">displaySystem</span>(msg.<span class="prop">user</span> <span class="op">+</span> <span class="str">' left'</span>);
+      <span class="fn">updateUserList</span>(msg.<span class="prop">users</span>);
+      <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="str">'typing'</span>:
+      <span class="fn">showTyping</span>(msg.<span class="prop">from</span>);
+      <span class="kw">break</span>;
+  }
+};
+
+<span class="kw">function</span> <span class="fn">sendChat</span>(text) {
+  ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>({
+    <span class="prop">type</span>: <span class="str">'chat'</span>,
+    <span class="prop">id</span>:   <span class="str">`m-${</span><span class="op">++</span>msgId<span class="str">}`</span>,
+    <span class="prop">text</span>: text
+  }));
+}
+<span class="kw">&lt;/script&gt;</span></code></pre>
+</div>
+
+
+<!-- ──────────────── SECTION 17 ──────────────── -->
+<div id="s17">
+  <h2>17. User Join &amp; Leave</h2>
+
+  <p>Handling users joining and leaving cleanly is crucial for a good chat experience.</p>
+
+  <h3>Server: tracking users with metadata on the socket</h3>
+  <pre><code>wss.<span class="fn">on</span>(<span class="str">'connection'</span>, <span class="kw">function</span>(ws) {
+  <span class="cmt">// Attach metadata directly to the socket object — very convenient</span>
+  ws.<span class="prop">isAlive</span>   <span class="op">=</span> <span class="kw">true</span>;
+  ws.<span class="prop">username</span>  <span class="op">=</span> <span class="kw">null</span>;
+  ws.<span class="prop">joinedAt</span>  <span class="op">=</span> Date.<span class="fn">now</span>();
+
+  ws.<span class="fn">on</span>(<span class="str">'message'</span>, (raw) <span class="op">=></span> {
+    <span class="kw">const</span> msg <span class="op">=</span> JSON.<span class="fn">parse</span>(raw);
+
+    <span class="kw">if</span> (msg.<span class="prop">type</span> <span class="op">===</span> <span class="str">'join'</span> <span class="op">&&</span> !ws.<span class="prop">username</span>) {
+      ws.<span class="prop">username</span> <span class="op">=</span> msg.<span class="prop">username</span>;
+      <span class="cmt">// Welcome the new user</span>
+      ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>({
+        <span class="prop">type</span>: <span class="str">'welcome'</span>,
+        <span class="prop">message</span>: <span class="str">`Welcome, ${ws.username}!`</span>,
+        <span class="prop">onlineCount</span>: wss.<span class="prop">clients</span>.<span class="prop">size</span>
+      }));
+      <span class="fn">broadcast</span>({ <span class="prop">type</span>: <span class="str">'join'</span>, <span class="prop">user</span>: ws.<span class="prop">username</span> }, ws);
+    }
+  });
+
+  ws.<span class="fn">on</span>(<span class="str">'close'</span>, () <span class="op">=></span> {
+    <span class="kw">if</span> (ws.<span class="prop">username</span>) {
+      <span class="cmt">// Only announce if user had actually joined</span>
+      <span class="fn">broadcast</span>({ <span class="prop">type</span>: <span class="str">'leave'</span>, <span class="prop">user</span>: ws.<span class="prop">username</span> });
+    }
+  });
+});</code></pre>
+
+  <h3>Client: what to show for join/leave</h3>
+  <pre><code><span class="kw">case</span> <span class="str">'join'</span>:
+  <span class="fn">addSystemMessage</span>(<span class="str">`👋 ${msg.user} joined the chat`</span>);
+  <span class="fn">addToUserList</span>(msg.<span class="prop">user</span>);
+  <span class="kw">break</span>;
+
+<span class="kw">case</span> <span class="str">'leave'</span>:
+  <span class="fn">addSystemMessage</span>(<span class="str">`${msg.user} left the chat`</span>);
+  <span class="fn">removeFromUserList</span>(msg.<span class="prop">user</span>);
+  <span class="kw">break</span>;</code></pre>
+</div>
+
+
+<!-- ──────────────── SECTION 18 ──────────────── -->
+<div id="s18">
+  <h2>18. Rooms / Channels</h2>
+
+  <p>Rooms let users split into separate conversations. The core concept: <strong>a room is just a group of sockets</strong>. When a message arrives for room "general", you only broadcast to sockets in that room.</p>
+
+  <h3>Server: managing rooms</h3>
+  <pre><code><span class="cmt">// A Map of roomId -> Set of client sockets</span>
+<span class="kw">const</span> rooms <span class="op">=</span> <span class="kw">new</span> <span class="cl">Map</span>();
+
+<span class="kw">function</span> <span class="fn">joinRoom</span>(ws, roomId) {
+  <span class="kw">if</span> (!rooms.<span class="fn">has</span>(roomId)) {
+    rooms.<span class="fn">set</span>(roomId, <span class="kw">new</span> <span class="cl">Set</span>());
+  }
+  rooms.<span class="fn">get</span>(roomId).<span class="fn">add</span>(ws);
+  ws.<span class="prop">currentRoom</span> <span class="op">=</span> roomId; <span class="cmt">// track which room this socket is in</span>
+}
+
+<span class="kw">function</span> <span class="fn">leaveRoom</span>(ws, roomId) {
+  <span class="kw">const</span> room <span class="op">=</span> rooms.<span class="fn">get</span>(roomId);
+  <span class="kw">if</span> (room) {
+    room.<span class="fn">delete</span>(ws);
+    <span class="kw">if</span> (room.<span class="prop">size</span> <span class="op">===</span> <span class="num">0</span>) rooms.<span class="fn">delete</span>(roomId); <span class="cmt">// clean up empty rooms</span>
+  }
+}
+
+<span class="kw">function</span> <span class="fn">broadcastToRoom</span>(roomId, data, excludeWs <span class="op">=</span> null) {
+  <span class="kw">const</span> room <span class="op">=</span> rooms.<span class="fn">get</span>(roomId);
+  <span class="kw">if</span> (!room) <span class="kw">return</span>;
+  <span class="kw">const</span> msg <span class="op">=</span> JSON.<span class="fn">stringify</span>(data);
+  room.<span class="fn">forEach</span>(client <span class="op">=></span> {
+    <span class="kw">if</span> (client <span class="op">!==</span> excludeWs <span class="op">&&</span> client.<span class="prop">readyState</span> <span class="op">===</span> <span class="num">1</span>) {
+      client.<span class="fn">send</span>(msg);
+    }
+  });
+}</code></pre>
+
+  <h3>Client: switching rooms</h3>
+  <pre><code><span class="kw">function</span> <span class="fn">switchRoom</span>(newRoomId) {
+  ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>({ <span class="prop">type</span>: <span class="str">'join_room'</span>, <span class="prop">roomId</span>: newRoomId }));
+  currentRoom <span class="op">=</span> newRoomId;
+  <span class="fn">clearMessages</span>(); <span class="cmt">// clear the message view</span>
+}</code></pre>
+
+  <div class="callout info">
+    <div class="callout-title">One Socket, One Room (simple approach)</div>
+    The simplest design: each user can only be in one room at a time. When they switch rooms, you remove their socket from the old room's Set and add it to the new room's Set. Multi-room (like Slack) follows the same principle but the socket is in multiple Sets simultaneously.
+  </div>
+</div>
+
+
+<!-- ──────────────── SECTION 19 ──────────────── -->
+<div id="s19">
+  <div class="chapter-tag">Chapter 6 · Intermediate Features</div>
+  <h2>19. Typing Indicators</h2>
+
+  <p>The "Alice is typing..." indicator feels magical but is simple: the client sends a <code>typing</code> event on every keystroke, and a <code>stop_typing</code> event (or a timer) clears it.</p>
+
+  <h3>Client side</h3>
+  <pre><code><span class="kw">let</span> typingTimer <span class="op">=</span> null;
+
+<span class="kw">const</span> inputEl <span class="op">=</span> document.<span class="fn">querySelector</span>(<span class="str">'#message-input'</span>);
+
+inputEl.<span class="fn">addEventListener</span>(<span class="str">'input'</span>, () <span class="op">=></span> {
+  <span class="cmt">// Send 'typing' event</span>
+  ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>({ <span class="prop">type</span>: <span class="str">'typing'</span> }));
+
+  <span class="cmt">// Auto-clear after 2 seconds of no typing</span>
+  clearTimeout(typingTimer);
+  typingTimer <span class="op">=</span> setTimeout(() <span class="op">=></span> {
+    ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>({ <span class="prop">type</span>: <span class="str">'stop_typing'</span> }));
+  }, <span class="num">2000</span>);
+});
+
+<span class="cmt">// Also stop when they send the message</span>
+<span class="kw">function</span> <span class="fn">sendMessage</span>() {
+  clearTimeout(typingTimer);
+  ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>({ <span class="prop">type</span>: <span class="str">'stop_typing'</span> }));
+  <span class="cmt">// ... send the chat message</span>
+}</code></pre>
+
+  <h3>Server side</h3>
+  <pre><code><span class="cmt">// Track who is currently typing per room</span>
+<span class="kw">const</span> typingUsers <span class="op">=</span> <span class="kw">new</span> <span class="cl">Map</span>(); <span class="cmt">// roomId -> Set of usernames</span>
+
+<span class="kw">case</span> <span class="str">'typing'</span>: {
+  <span class="kw">if</span> (!typingUsers.<span class="fn">has</span>(ws.<span class="prop">room</span>)) typingUsers.<span class="fn">set</span>(ws.<span class="prop">room</span>, <span class="kw">new</span> <span class="cl">Set</span>());
+  typingUsers.<span class="fn">get</span>(ws.<span class="prop">room</span>).<span class="fn">add</span>(ws.<span class="prop">username</span>);
+  <span class="fn">broadcastToRoom</span>(ws.<span class="prop">room</span>, { <span class="prop">type</span>: <span class="str">'typing'</span>, <span class="prop">from</span>: ws.<span class="prop">username</span> }, ws);
+  <span class="kw">break</span>;
+}
+
+<span class="kw">case</span> <span class="str">'stop_typing'</span>: {
+  typingUsers.<span class="fn">get</span>(ws.<span class="prop">room</span>)?.<span class="fn">delete</span>(ws.<span class="prop">username</span>);
+  <span class="fn">broadcastToRoom</span>(ws.<span class="prop">room</span>, { <span class="prop">type</span>: <span class="str">'stop_typing'</span>, <span class="prop">from</span>: ws.<span class="prop">username</span> }, ws);
+  <span class="kw">break</span>;
+}</code></pre>
+
+  <h3>Client: rendering the indicator</h3>
+  <pre><code><span class="kw">const</span> currentlyTyping <span class="op">=</span> <span class="kw">new</span> <span class="cl">Set</span>();
+
+<span class="kw">case</span> <span class="str">'typing'</span>:
+  currentlyTyping.<span class="fn">add</span>(msg.<span class="prop">from</span>);
+  <span class="fn">updateTypingDisplay</span>();
+  <span class="kw">break</span>;
+
+<span class="kw">case</span> <span class="str">'stop_typing'</span>:
+  currentlyTyping.<span class="fn">delete</span>(msg.<span class="prop">from</span>);
+  <span class="fn">updateTypingDisplay</span>();
+  <span class="kw">break</span>;
+
+<span class="kw">function</span> <span class="fn">updateTypingDisplay</span>() {
+  <span class="kw">const</span> names <span class="op">=</span> [...currentlyTyping];
+  <span class="kw">if</span> (names.<span class="prop">length</span> <span class="op">===</span> <span class="num">0</span>)      typingEl.<span class="prop">textContent</span> <span class="op">=</span> <span class="str">''</span>;
+  <span class="kw">else if</span> (names.<span class="prop">length</span> <span class="op">===</span> <span class="num">1</span>) typingEl.<span class="prop">textContent</span> <span class="op">=</span> <span class="str">`${names[0]} is typing...`</span>;
+  <span class="kw">else</span>                          typingEl.<span class="prop">textContent</span> <span class="op">=</span> <span class="str">`${names.join(', ')} are typing...`</span>;
+}</code></pre>
+</div>
+
+
+<!-- ──────────────── SECTION 20 ──────────────── -->
+<div id="s20">
+  <h2>20. Presence &amp; Online Status</h2>
+
+  <p>Online/offline status is derived from the connection state — a user is online if their WebSocket is connected. No extra database needed for basic presence.</p>
+
+  <h3>Sending the current user list on join</h3>
+  <pre><code><span class="cmt">// When a new user joins, send them who's already online</span>
+<span class="kw">function</span> <span class="fn">getOnlineUsers</span>() {
+  <span class="kw">const</span> users <span class="op">=</span> [];
+  wss.<span class="prop">clients</span>.<span class="fn">forEach</span>(c <span class="op">=></span> {
+    <span class="kw">if</span> (c.<span class="prop">readyState</span> <span class="op">===</span> <span class="num">1</span> <span class="op">&&</span> c.<span class="prop">username</span>) {
+      users.<span class="fn">push</span>({ <span class="prop">name</span>: c.<span class="prop">username</span>, <span class="prop">joinedAt</span>: c.<span class="prop">joinedAt</span> });
+    }
+  });
+  <span class="kw">return</span> users;
+}
+
+<span class="cmt">// Send on join</span>
+ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>({ <span class="prop">type</span>: <span class="str">'users'</span>, <span class="prop">users</span>: <span class="fn">getOnlineUsers</span>() }));</code></pre>
+
+  <h3>Client: maintaining a live user list</h3>
+  <pre><code><span class="kw">const</span> onlineUsers <span class="op">=</span> <span class="kw">new</span> <span class="cl">Map</span>(); <span class="cmt">// username -> user object</span>
+
+<span class="kw">case</span> <span class="str">'users'</span>:
+  <span class="cmt">// Initial list</span>
+  onlineUsers.<span class="fn">clear</span>();
+  msg.<span class="prop">users</span>.<span class="fn">forEach</span>(u <span class="op">=></span> onlineUsers.<span class="fn">set</span>(u.<span class="prop">name</span>, u));
+  <span class="fn">renderUserList</span>();
+  <span class="kw">break</span>;
+
+<span class="kw">case</span> <span class="str">'join'</span>:
+  onlineUsers.<span class="fn">set</span>(msg.<span class="prop">user</span>, { <span class="prop">name</span>: msg.<span class="prop">user</span> });
+  <span class="fn">renderUserList</span>();
+  <span class="kw">break</span>;
+
+<span class="kw">case</span> <span class="str">'leave'</span>:
+  onlineUsers.<span class="fn">delete</span>(msg.<span class="prop">user</span>);
+  <span class="fn">renderUserList</span>();
+  <span class="kw">break</span>;</code></pre>
+</div>
+
+
+<!-- ──────────────── SECTION 21 ──────────────── -->
+<div id="s21">
+  <h2>21. Delivery Receipts</h2>
+
+  <p>Delivery receipts ("✓ sent", "✓✓ delivered") show the user that their message reached the server (and optionally, was read).</p>
+
+  <div class="diagram">
+<span class="hi">Single Check (sent)</span>         Message left the client's device
+<span class="hi">Double Check (delivered)</span>    Server received and stored it
+<span class="hi">Blue Double Check (read)</span>    Recipient opened the conversation
+  </div>
+
+  <h3>Level 1: Server acknowledgment (✓ delivered to server)</h3>
+  <pre><code><span class="cmt">// Client sends with an ID</span>
+ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>({ <span class="prop">type</span>: <span class="str">'chat'</span>, <span class="prop">id</span>: <span class="str">'m-42'</span>, <span class="prop">text</span>: <span class="str">'Hey!'</span> }));
+
+<span class="cmt">// Server sends back ack after storing the message</span>
+ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>({ <span class="prop">type</span>: <span class="str">'ack'</span>, <span class="prop">messageId</span>: <span class="str">'m-42'</span> }));
+
+<span class="cmt">// Client handles ack: update UI from ✓ to ✓✓</span>
+<span class="kw">case</span> <span class="str">'ack'</span>:
+  document.<span class="fn">querySelector</span>(<span class="str">`[data-id="${msg.messageId}"]`</span>)
+    ?.<span class="fn">classList</span>.<span class="fn">replace</span>(<span class="str">'sent'</span>, <span class="str">'delivered'</span>);
+  <span class="kw">break</span>;</code></pre>
+
+  <h3>Level 2: Read receipts</h3>
+  <pre><code><span class="cmt">// When a user opens a conversation, send a read receipt</span>
+<span class="kw">function</span> <span class="fn">markAsRead</span>(lastMessageId) {
+  ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>({
+    <span class="prop">type</span>: <span class="str">'read'</span>,
+    <span class="prop">lastMessageId</span>: lastMessageId
+  }));
+}
+
+<span class="cmt">// Server broadcasts read status to the original sender</span>
+<span class="kw">case</span> <span class="str">'read'</span>:
+  <span class="fn">sendTo</span>(originalSenderWs, {
+    <span class="prop">type</span>: <span class="str">'read'</span>,
+    <span class="prop">by</span>: ws.<span class="prop">username</span>,
+    <span class="prop">lastMessageId</span>: msg.<span class="prop">lastMessageId</span>
+  });
+  <span class="kw">break</span>;</code></pre>
+</div>
+
+
+<!-- ──────────────── SECTION 22 ──────────────── -->
+<div id="s22">
+  <h2>22. Message History</h2>
+
+  <p>When a user connects, they should see recent messages, not join a silent room.</p>
+
+  <h3>In-memory history (simple)</h3>
+  <pre><code><span class="kw">const</span> MAX_HISTORY <span class="op">=</span> <span class="num">100</span>;
+<span class="kw">const</span> history <span class="op">=</span> [];
+
+<span class="cmt">// Store every chat message</span>
+<span class="kw">function</span> <span class="fn">saveMessage</span>(msg) {
+  history.<span class="fn">push</span>(msg);
+  <span class="kw">if</span> (history.<span class="prop">length</span> <span class="op">></span> MAX_HISTORY) {
+    history.<span class="fn">splice</span>(<span class="num">0</span>, history.<span class="prop">length</span> <span class="op">-</span> MAX_HISTORY);
+  }
+}
+
+<span class="cmt">// Send to newly connected user</span>
+ws.<span class="fn">on</span>(<span class="str">'message'</span>, (raw) <span class="op">=></span> {
+  <span class="kw">const</span> msg <span class="op">=</span> JSON.<span class="fn">parse</span>(raw);
+  <span class="kw">if</span> (msg.<span class="prop">type</span> <span class="op">===</span> <span class="str">'join'</span>) {
+    ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>({
+      <span class="prop">type</span>: <span class="str">'history'</span>,
+      <span class="prop">messages</span>: history.<span class="fn">slice</span>(-<span class="num">50</span>) <span class="cmt">// last 50 messages</span>
+    }));
+  }
+});</code></pre>
+
+  <div class="callout warn">
+    <div class="callout-title">Persistence Caveat</div>
+    In-memory history is lost when the server restarts. For a real app, save messages to a database (SQLite, PostgreSQL, MongoDB) and load them on the <code>join</code> event. For your learning exercises, in-memory is completely fine.
+  </div>
+</div>
+
+
+<!-- ──────────────── SECTION 23 ──────────────── -->
+<div id="s23">
+  <div class="chapter-tag">Chapter 7 · Reliability</div>
+  <h2>23. Reconnection Logic</h2>
+
+  <p>WebSocket connections drop. Wi-Fi cuts out. The server restarts. A robust client automatically reconnects. This is not optional for production apps — it's essential.</p>
+
+  <h3>Basic reconnection</h3>
+  <pre><code><span class="kw">let</span> ws;
+<span class="kw">let</span> reconnectDelay <span class="op">=</span> <span class="num">1000</span>;
+
+<span class="kw">function</span> <span class="fn">connect</span>() {
+  ws <span class="op">=</span> <span class="kw">new</span> <span class="cl">WebSocket</span>(<span class="str">'ws://localhost:8080'</span>);
+
+  ws.<span class="prop">onopen</span> <span class="op">=</span> () <span class="op">=></span> {
+    console.<span class="fn">log</span>(<span class="str">'Connected!'</span>);
+    reconnectDelay <span class="op">=</span> <span class="num">1000</span>; <span class="cmt">// reset delay on success</span>
+    <span class="fn">updateStatus</span>(<span class="str">'online'</span>);
+  };
+
+  ws.<span class="prop">onclose</span> <span class="op">=</span> (event) <span class="op">=></span> {
+    <span class="fn">updateStatus</span>(<span class="str">'reconnecting'</span>);
+    <span class="fn">scheduleReconnect</span>();
+  };
+
+  ws.<span class="prop">onerror</span> <span class="op">=</span> () <span class="op">=></span> {}; <span class="cmt">// onclose handles everything</span>
+  ws.<span class="prop">onmessage</span> <span class="op">=</span> <span class="fn">handleMessage</span>;
+}
+
+<span class="kw">function</span> <span class="fn">scheduleReconnect</span>() {
+  setTimeout(() <span class="op">=></span> {
+    console.<span class="fn">log</span>(<span class="str">`Reconnecting in ${reconnectDelay}ms...`</span>);
+    <span class="fn">connect</span>();
+  }, reconnectDelay);
+}</code></pre>
+
+  <h3>Exponential backoff with jitter</h3>
+  <p>Don't hammer the server with rapid reconnection attempts. Double the delay each time, up to a maximum:</p>
+  <pre><code><span class="kw">const</span> MIN_DELAY <span class="op">=</span> <span class="num">1000</span>;   <span class="cmt">// 1 second</span>
+<span class="kw">const</span> MAX_DELAY <span class="op">=</span> <span class="num">30000</span>;  <span class="cmt">// 30 seconds</span>
+<span class="kw">let</span>   delay     <span class="op">=</span> MIN_DELAY;
+
+<span class="kw">function</span> <span class="fn">scheduleReconnect</span>() {
+  <span class="cmt">// Add jitter (random ±20%) so all clients don't reconnect simultaneously</span>
+  <span class="kw">const</span> jitter <span class="op">=</span> delay <span class="op">*</span> (<span class="num">0.8</span> <span class="op">+</span> Math.<span class="fn">random</span>() <span class="op">*</span> <span class="num">0.4</span>);
+  setTimeout(<span class="fn">connect</span>, jitter);
+
+  <span class="cmt">// Double for next attempt, up to max</span>
+  delay <span class="op">=</span> Math.<span class="fn">min</span>(delay <span class="op">*</span> <span class="num">2</span>, MAX_DELAY);
+}
+
+<span class="cmt">// Reset on success</span>
+ws.<span class="prop">onopen</span> <span class="op">=</span> () <span class="op">=></span> {
+  delay <span class="op">=</span> MIN_DELAY;
+  <span class="cmt">// Re-join any rooms, re-authenticate, etc.</span>
+  ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>({ <span class="prop">type</span>: <span class="str">'join'</span>, <span class="prop">username</span>: savedUsername }));
+};</code></pre>
+
+  <div class="callout tip">
+    <div class="callout-title">Why Jitter?</div>
+    If 1000 clients all disconnect at once (server restart) and all reconnect after exactly 1 second, you get a thundering herd — a massive spike that can crash the server again. Jitter spreads reconnections out over time.
+  </div>
+
+  <h3>Visual reconnection feedback</h3>
+  <pre><code><span class="kw">function</span> <span class="fn">updateStatus</span>(status) {
+  <span class="kw">const</span> el <span class="op">=</span> document.<span class="fn">querySelector</span>(<span class="str">'#connection-status'</span>);
+  el.<span class="prop">className</span> <span class="op">=</span> status;
+  el.<span class="prop">textContent</span> <span class="op">=</span> {
+    online:       <span class="str">'● Online'</span>,
+    reconnecting: <span class="str">'○ Reconnecting...'</span>,
+    offline:      <span class="str">'○ Offline'</span>
+  }[status];
+}</code></pre>
+</div>
+
+
+<!-- ──────────────── SECTION 24 ──────────────── -->
+<div id="s24">
+  <h2>24. Heartbeat / Ping-Pong</h2>
+
+  <p>Sometimes a connection appears open but is actually dead — the TCP connection dropped silently. A heartbeat detects these "zombie" connections.</p>
+
+  <h3>How it works</h3>
+  <div class="diagram">
+  Every 30 seconds:
+
+  Server ──── <span class="acc">ping</span> ────→ Client
+  Server ←─── <span class="grn">pong</span> ──── Client     <span class="grn">✓ alive</span>
+
+  Server ──── <span class="acc">ping</span> ────→ Client
+  <span class="org">             (no response)</span>          <span class="org">× dead — terminate it</span>
+  </div>
+
+  <h3>Server-side heartbeat (WebSocket-level ping)</h3>
+  <pre><code><span class="cmt">// The ws library handles WebSocket-level ping/pong automatically.</span>
+<span class="cmt">// But we add application-level tracking on top:</span>
+
+<span class="kw">function</span> <span class="fn">startHeartbeat</span>() {
+  setInterval(() <span class="op">=></span> {
+    wss.<span class="prop">clients</span>.<span class="fn">forEach</span>(ws <span class="op">=></span> {
+      <span class="kw">if</span> (ws.<span class="prop">isAlive</span> <span class="op">===</span> <span class="kw">false</span>) {
+        console.<span class="fn">log</span>(<span class="str">'Terminating dead connection'</span>);
+        <span class="kw">return</span> ws.<span class="fn">terminate</span>(); <span class="cmt">// forcefully close</span>
+      }
+      ws.<span class="prop">isAlive</span> <span class="op">=</span> <span class="kw">false</span>; <span class="cmt">// assume dead until we hear back</span>
+      ws.<span class="fn">ping</span>(); <span class="cmt">// send WebSocket ping frame</span>
+    });
+  }, <span class="num">30000</span>); <span class="cmt">// check every 30 seconds</span>
+}
+
+wss.<span class="fn">on</span>(<span class="str">'connection'</span>, (ws) <span class="op">=></span> {
+  ws.<span class="prop">isAlive</span> <span class="op">=</span> <span class="kw">true</span>;
+
+  ws.<span class="fn">on</span>(<span class="str">'pong'</span>, () <span class="op">=></span> {
+    ws.<span class="prop">isAlive</span> <span class="op">=</span> <span class="kw">true</span>; <span class="cmt">// they're alive!</span>
+  });
+});
+
+<span class="fn">startHeartbeat</span>();</code></pre>
+
+  <h3>Application-level ping (also useful)</h3>
+  <pre><code><span class="cmt">// Client sends a JSON ping message periodically</span>
+setInterval(() <span class="op">=></span> {
+  <span class="kw">if</span> (ws.<span class="prop">readyState</span> <span class="op">===</span> WebSocket.<span class="prop">OPEN</span>) {
+    ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>({ <span class="prop">type</span>: <span class="str">'ping'</span> }));
+  }
+}, <span class="num">25000</span>);
+
+<span class="cmt">// Server responds:</span>
+<span class="kw">case</span> <span class="str">'ping'</span>:
+  ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>({ <span class="prop">type</span>: <span class="str">'pong'</span> }));
+  <span class="kw">break</span>;</code></pre>
+
+  <div class="callout info">
+    <div class="callout-title">Why Both?</div>
+    WebSocket-level ping/pong (binary frames) checks the raw TCP layer. Application-level ping/pong (JSON) also confirms your message handler is running. Most production apps use the server-side WebSocket ping as the primary keepalive.
+  </div>
+</div>
+
+
+<!-- ──────────────── SECTION 25 ──────────────── -->
+<div id="s25">
+  <h2>25. Error Handling</h2>
+
+  <h3>Client-side error strategy</h3>
+  <pre><code><span class="kw">function</span> <span class="fn">safeSend</span>(data) {
+  <span class="kw">try</span> {
+    <span class="kw">if</span> (ws.<span class="prop">readyState</span> <span class="op">!==</span> WebSocket.<span class="prop">OPEN</span>) {
+      <span class="fn">queueMessage</span>(data); <span class="cmt">// save for when we reconnect</span>
+      <span class="kw">return</span>;
+    }
+    ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>(data));
+  } <span class="kw">catch</span> (err) {
+    console.<span class="fn">error</span>(<span class="str">'Send failed:'</span>, err);
+    <span class="fn">queueMessage</span>(data);
+  }
+}
+
+<span class="cmt">// Message queue — replay after reconnect</span>
+<span class="kw">const</span> messageQueue <span class="op">=</span> [];
+<span class="kw">function</span> <span class="fn">queueMessage</span>(data) { messageQueue.<span class="fn">push</span>(data); }
+
+<span class="cmt">// After reconnect, flush the queue</span>
+ws.<span class="prop">onopen</span> <span class="op">=</span> () <span class="op">=></span> {
+  <span class="kw">while</span> (messageQueue.<span class="prop">length</span> <span class="op">></span> <span class="num">0</span>) {
+    ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>(messageQueue.<span class="fn">shift</span>()));
+  }
+};</code></pre>
+
+  <h3>Server-side error strategy</h3>
+  <pre><code>wss.<span class="fn">on</span>(<span class="str">'connection'</span>, (ws) <span class="op">=></span> {
+
+  <span class="cmt">// 1. Always handle client errors</span>
+  ws.<span class="fn">on</span>(<span class="str">'error'</span>, (err) <span class="op">=></span> {
+    console.<span class="fn">error</span>(<span class="str">`Error from ${ws.username}:`</span>, err.<span class="prop">message</span>);
+    <span class="cmt">// Don't rethrow — let it be handled here</span>
+  });
+
+  ws.<span class="fn">on</span>(<span class="str">'message'</span>, (raw) <span class="op">=></span> {
+    <span class="cmt">// 2. Always wrap message handling in try/catch</span>
+    <span class="kw">try</span> {
+      <span class="kw">const</span> msg <span class="op">=</span> JSON.<span class="fn">parse</span>(raw);
+      <span class="fn">handleMessage</span>(ws, msg);
+    } <span class="kw">catch</span> (err) {
+      <span class="cmt">// 3. Tell the client what went wrong</span>
+      ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>({
+        <span class="prop">type</span>: <span class="str">'error'</span>,
+        <span class="prop">message</span>: <span class="str">'Invalid message format'</span>
+      }));
+    }
+  });
+});</code></pre>
+
+  <h3>Common errors and their fixes</h3>
+  <table>
+    <tr><th>Error</th><th>Cause</th><th>Fix</th></tr>
+    <tr><td>Can't send after close</td><td>Sending after connection closed</td><td>Check <code>readyState === OPEN</code> first</td></tr>
+    <tr><td>ERR_CONNECTION_REFUSED</td><td>Server not running</td><td>Start the server first</td></tr>
+    <tr><td>Connection reset by peer</td><td>Unhandled server crash</td><td>Add <code>ws.on('error',...)</code></td></tr>
+    <tr><td>WebSocket is already in CLOSING state</td><td>Calling close() twice</td><td>Check state before closing</td></tr>
+    <tr><td>Messages appear out of order</td><td>Processing before previous completes</td><td>Use a message queue on server</td></tr>
+  </table>
+</div>
+
+
+<!-- ──────────────── SECTION 26 ──────────────── -->
+<div id="s26">
+  <div class="chapter-tag">Chapter 8 · Advanced</div>
+  <h2>26. Binary Data</h2>
+
+  <p>WebSockets can send raw binary data (ArrayBuffer, Blob), not just text. This is useful for sending images, audio, or compact data formats.</p>
+
+  <pre><code><span class="cmt">// Client: send binary</span>
+<span class="kw">const</span> buffer <span class="op">=</span> <span class="kw">new</span> <span class="cl">ArrayBuffer</span>(<span class="num">4</span>);
+<span class="kw">const</span> view   <span class="op">=</span> <span class="kw">new</span> <span class="cl">DataView</span>(buffer);
+view.<span class="fn">setInt32</span>(<span class="num">0</span>, <span class="num">42</span>);
+ws.<span class="fn">send</span>(buffer);
+
+<span class="cmt">// Client: receive binary</span>
+ws.<span class="prop">binaryType</span> <span class="op">=</span> <span class="str">'arraybuffer'</span>; <span class="cmt">// default is 'blob'</span>
+ws.<span class="prop">onmessage</span> <span class="op">=</span> (event) <span class="op">=></span> {
+  <span class="kw">if</span> (event.<span class="prop">data</span> <span class="kw">instanceof</span> <span class="cl">ArrayBuffer</span>) {
+    <span class="kw">const</span> view <span class="op">=</span> <span class="kw">new</span> <span class="cl">DataView</span>(event.<span class="prop">data</span>);
+    console.<span class="fn">log</span>(view.<span class="fn">getInt32</span>(<span class="num">0</span>)); <span class="cmt">// 42</span>
+  } <span class="kw">else</span> {
+    <span class="cmt">// Text message</span>
+    <span class="fn">handleTextMessage</span>(event.<span class="prop">data</span>);
+  }
+};</code></pre>
+
+  <div class="callout tip">
+    <div class="callout-title">For Chat Apps</div>
+    Stick to JSON text messages. Binary is useful when you need ultra-low overhead (games, audio streaming) but adds complexity. For chat, even images are better sent as base64 strings or as separate HTTP uploads.
+  </div>
+</div>
+
+
+<!-- ──────────────── SECTION 27 ──────────────── -->
+<div id="s27">
+  <h2>27. Security</h2>
+
+  <h3>Always use wss:// in production</h3>
+  <p>Plain <code>ws://</code> sends all data in the clear. Passwords, tokens, messages — all readable by anyone on the network. Use <code>wss://</code> (TLS) always.</p>
+
+  <h3>Authentication</h3>
+  <pre><code><span class="cmt">// Option 1: Pass token in the URL (less secure, visible in logs)</span>
+<span class="kw">const</span> ws <span class="op">=</span> <span class="kw">new</span> <span class="cl">WebSocket</span>(<span class="str">`wss://example.com?token=${userToken}`</span>);
+
+<span class="cmt">// Option 2: Send auth as first message (recommended)</span>
+ws.<span class="prop">onopen</span> <span class="op">=</span> () <span class="op">=></span> {
+  ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>({ <span class="prop">type</span>: <span class="str">'auth'</span>, <span class="prop">token</span>: userToken }));
+};
+
+<span class="cmt">// Server: verify before accepting any other messages</span>
+wss.<span class="fn">on</span>(<span class="str">'connection'</span>, (ws) <span class="op">=></span> {
+  ws.<span class="prop">authenticated</span> <span class="op">=</span> <span class="kw">false</span>;
+
+  ws.<span class="fn">on</span>(<span class="str">'message'</span>, (raw) <span class="op">=></span> {
+    <span class="kw">const</span> msg <span class="op">=</span> JSON.<span class="fn">parse</span>(raw);
+
+    <span class="kw">if</span> (!ws.<span class="prop">authenticated</span>) {
+      <span class="kw">if</span> (msg.<span class="prop">type</span> <span class="op">===</span> <span class="str">'auth'</span> <span class="op">&&</span> <span class="fn">verifyToken</span>(msg.<span class="prop">token</span>)) {
+        ws.<span class="prop">authenticated</span> <span class="op">=</span> <span class="kw">true</span>;
+        ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>({ <span class="prop">type</span>: <span class="str">'auth_ok'</span> }));
+      } <span class="kw">else</span> {
+        ws.<span class="fn">close</span>(<span class="num">1008</span>, <span class="str">'Unauthorized'</span>); <span class="cmt">// 1008 = policy violation</span>
+      }
+      <span class="kw">return</span>;
+    }
+
+    <span class="cmt">// Only reach here if authenticated</span>
+    <span class="fn">handleMessage</span>(ws, msg);
+  });
+});</code></pre>
+
+  <h3>Input validation and sanitization</h3>
+  <pre><code><span class="cmt">// NEVER trust the client. Always validate on the server.</span>
+
+<span class="kw">function</span> <span class="fn">validateChatMessage</span>(msg) {
+  <span class="kw">if</span> (<span class="kw">typeof</span> msg.<span class="prop">text</span> <span class="op">!==</span> <span class="str">'string'</span>) <span class="kw">return false</span>;
+  <span class="kw">if</span> (msg.<span class="prop">text</span>.<span class="prop">length</span> <span class="op">===</span> <span class="num">0</span>)        <span class="kw">return false</span>;
+  <span class="kw">if</span> (msg.<span class="prop">text</span>.<span class="prop">length</span> <span class="op">></span> <span class="num">1000</span>)      <span class="kw">return false</span>;
+  <span class="kw">return true</span>;
+}
+
+<span class="cmt">// When displaying in HTML, always escape — never set innerHTML directly</span>
+<span class="kw">function</span> <span class="fn">escapeHtml</span>(text) {
+  <span class="kw">const</span> div <span class="op">=</span> document.<span class="fn">createElement</span>(<span class="str">'div'</span>);
+  div.<span class="fn">appendChild</span>(document.<span class="fn">createTextNode</span>(text));
+  <span class="kw">return</span> div.<span class="prop">innerHTML</span>;
+}
+
+<span class="cmt">// WRONG — XSS vulnerability</span>
+msgEl.<span class="prop">innerHTML</span> <span class="op">=</span> msg.<span class="prop">text</span>;
+
+<span class="cmt">// RIGHT — safe text insertion</span>
+msgEl.<span class="prop">textContent</span> <span class="op">=</span> msg.<span class="prop">text</span>; <span class="cmt">// or use escapeHtml()</span></code></pre>
+
+  <h3>Rate limiting</h3>
+  <pre><code><span class="cmt">// Prevent message flooding — track last message time per client</span>
+<span class="kw">const</span> MIN_INTERVAL <span class="op">=</span> <span class="num">200</span>; <span class="cmt">// max 5 messages per second</span>
+
+ws.<span class="fn">on</span>(<span class="str">'message'</span>, (raw) <span class="op">=></span> {
+  <span class="kw">const</span> now <span class="op">=</span> Date.<span class="fn">now</span>();
+  <span class="kw">if</span> (now <span class="op">-</span> ws.<span class="prop">lastMessageAt</span> <span class="op"><</span> MIN_INTERVAL) {
+    ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>({ <span class="prop">type</span>: <span class="str">'error'</span>, <span class="prop">message</span>: <span class="str">'Slow down!'</span> }));
+    <span class="kw">return</span>;
+  }
+  ws.<span class="prop">lastMessageAt</span> <span class="op">=</span> now;
+  <span class="cmt">// ... handle message</span>
+});</code></pre>
+</div>
+
+
+<!-- ──────────────── SECTION 28 ──────────────── -->
+<div id="s28">
+  <h2>28. Common Pitfalls</h2>
+
+  <table>
+    <tr><th>Pitfall</th><th>What Happens</th><th>The Fix</th></tr>
+    <tr>
+      <td>Sending before <code>onopen</code></td>
+      <td>Exception thrown — socket not ready</td>
+      <td>Send only inside <code>onopen</code> or check <code>readyState === OPEN</code></td>
+    </tr>
+    <tr>
+      <td>No error handler on server socket</td>
+      <td>One bad client crashes the Node.js process</td>
+      <td>Always add <code>ws.on('error', ...)</code></td>
+    </tr>
+    <tr>
+      <td>Using <code>innerHTML</code> with message content</td>
+      <td>XSS attack — user can inject HTML/scripts</td>
+      <td>Use <code>textContent</code> instead</td>
+    </tr>
+    <tr>
+      <td>No reconnection logic</td>
+      <td>Connection drops once, app silently breaks</td>
+      <td>Implement reconnect with exponential backoff</td>
+    </tr>
+    <tr>
+      <td>Sending objects directly</td>
+      <td><code>[object Object]</code> arrives at the server</td>
+      <td>Always <code>JSON.stringify()</code> before sending</td>
+    </tr>
+    <tr>
+      <td>Not parsing received data</td>
+      <td><code>event.data</code> is a string, not an object</td>
+      <td>Always <code>JSON.parse(event.data)</code></td>
+    </tr>
+    <tr>
+      <td>Memory leak on disconnect</td>
+      <td>Disconnected sockets remain in your Map/Set</td>
+      <td>Always clean up in the <code>close</code> event</td>
+    </tr>
+    <tr>
+      <td>Not validating on the server</td>
+      <td>Clients can send malformed/malicious data</td>
+      <td>Validate every message type and field on server</td>
+    </tr>
+    <tr>
+      <td>Creating a new WebSocket every request</td>
+      <td>Hundreds of connections created, never closed</td>
+      <td>Create ONE connection per client, reuse it</td>
+    </tr>
+    <tr>
+      <td>ws:// in production</td>
+      <td>Messages sent unencrypted over the internet</td>
+      <td>Always use wss:// in production</td>
+    </tr>
+  </table>
+</div>
+
+
+<!-- ──────────────── SECTION 29 ──────────────── -->
+<div id="s29">
+  <h2>29. Quick Reference</h2>
+
+  <h3>Browser API cheatsheet</h3>
+  <pre><code><span class="cmt">// Create</span>
+<span class="kw">const</span> ws <span class="op">=</span> <span class="kw">new</span> <span class="cl">WebSocket</span>(<span class="str">'ws://host:port'</span>);
+
+<span class="cmt">// Events</span>
+ws.<span class="prop">onopen</span>    <span class="op">=</span> (e)  <span class="op">=></span> { <span class="cmt">/* connected */</span> };
+ws.<span class="prop">onmessage</span> <span class="op">=</span> (e)  <span class="op">=></span> { console.<span class="fn">log</span>(e.<span class="prop">data</span>); };
+ws.<span class="prop">onclose</span>   <span class="op">=</span> (e)  <span class="op">=></span> { <span class="cmt">/* e.code, e.reason, e.wasClean */</span> };
+ws.<span class="prop">onerror</span>   <span class="op">=</span> (e)  <span class="op">=></span> { <span class="cmt">/* error details in onclose */</span> };
+
+<span class="cmt">// State</span>
+ws.<span class="prop">readyState</span>      <span class="cmt">// 0=CONNECTING 1=OPEN 2=CLOSING 3=CLOSED</span>
+ws.<span class="prop">bufferedAmount</span>  <span class="cmt">// bytes queued to send</span>
+
+<span class="cmt">// Send</span>
+ws.<span class="fn">send</span>(<span class="str">'text'</span>);
+ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>(obj));
+
+<span class="cmt">// Close</span>
+ws.<span class="fn">close</span>();
+ws.<span class="fn">close</span>(<span class="num">1000</span>, <span class="str">'reason'</span>);</code></pre>
+
+  <h3>Server (ws library) cheatsheet</h3>
+  <pre><code><span class="kw">const</span> { WebSocketServer } <span class="op">=</span> require(<span class="str">'ws'</span>);
+<span class="kw">const</span> wss <span class="op">=</span> <span class="kw">new</span> <span class="cl">WebSocketServer</span>({ port: <span class="num">8080</span> });
+
+wss.<span class="prop">clients</span>         <span class="cmt">// Set of all connected sockets</span>
+wss.<span class="fn">on</span>(<span class="str">'connection'</span>, (ws, req) <span class="op">=></span> {
+
+  ws.<span class="fn">on</span>(<span class="str">'message'</span>, (data, isBinary) <span class="op">=></span> { <span class="cmt">/* */</span> });
+  ws.<span class="fn">on</span>(<span class="str">'close'</span>,   (code, reason)   <span class="op">=></span> { <span class="cmt">/* */</span> });
+  ws.<span class="fn">on</span>(<span class="str">'error'</span>,   (err)            <span class="op">=></span> { <span class="cmt">/* */</span> });
+  ws.<span class="fn">on</span>(<span class="str">'pong'</span>,    ()               <span class="op">=></span> { <span class="cmt">/* heartbeat reply */</span> });
+
+  ws.<span class="fn">send</span>(JSON.<span class="fn">stringify</span>(data));  <span class="cmt">// send to this client</span>
+  ws.<span class="fn">ping</span>();                      <span class="cmt">// send ping frame</span>
+  ws.<span class="fn">terminate</span>();                 <span class="cmt">// force-kill the connection</span>
+  ws.<span class="fn">close</span>(<span class="num">1000</span>, <span class="str">'goodbye'</span>);      <span class="cmt">// graceful close</span>
+
+  <span class="cmt">// Attach custom data to the socket</span>
+  ws.<span class="prop">username</span> <span class="op">=</span> <span class="str">'Alice'</span>;
+  ws.<span class="prop">isAlive</span>  <span class="op">=</span> <span class="kw">true</span>;
+});</code></pre>
+
+  <h3>Learning progression</h3>
+  <ol class="steps">
+    <li><strong>Echo server</strong> — server sends back exactly what you send. Practice: onopen, onmessage, send.</li>
+    <li><strong>Broadcast chat</strong> — one global room, everyone sees everything. Practice: wss.clients, broadcast.</li>
+    <li><strong>Named users</strong> — join with a username, show join/leave events. Practice: socket metadata, user list.</li>
+    <li><strong>Rooms</strong> — multiple channels, switch between them. Practice: Map of Sets, room broadcast.</li>
+    <li><strong>Typing indicators</strong> — real-time typing display. Practice: debounce timers, ephemeral events.</li>
+    <li><strong>Reconnection</strong> — auto-reconnect with backoff. Practice: onclose, setTimeout, state reset.</li>
+    <li><strong>Heartbeat</strong> — detect dead connections. Practice: ping/pong, setInterval, terminate.</li>
+    <li><strong>Message history</strong> — load past messages on join. Practice: in-memory array, history message type.</li>
+    <li><strong>Delivery receipts</strong> — sent/delivered/read ticks. Practice: message IDs, ack events.</li>
+    <li><strong>Auth + security</strong> — token verification, rate limiting, input validation.</li>
+  </ol>
+
+  <hr>
+
+  <div style="text-align:center; padding: 2rem 0; color: var(--text-dim); font-size: 0.85rem;">
+    WebSocket Study Notes · Build one feature at a time · You've got this.
+  </div>
+</div>
+
+</main>
+</div>
+
+</body>
+</html>

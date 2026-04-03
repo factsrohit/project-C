@@ -1,0 +1,135 @@
+:root {
+
+  /* ─── Whites (six distinct tones) ─────────────────────────── */
+  --white-pure:   #ffffff;   /* True white — cards, modals */
+  --white-ice:    #f5f9ff;   /* Page background — barely-blue tint */
+  --white-sky:    #eef4ff;   /* Cool panels, hero sections */
+  --white-cloud:  #f0f4ff;   /* Sidebar, secondary panels */
+  --white-blush:  #fff8f5;   /* Warm callouts, toasts */
+  --white-solar:  #fffbf0;   /* Warning-adjacent surfaces */
+
+  /* ─── Blues ───────────────────────────────────────────────── */
+  --blue-midnight: #0a1a3d;  /* Near-black for high-contrast text */
+  --blue-navy:     #0c2d6e;  /* Dark backgrounds, rich banners */
+  --blue-royal:    #0047b3;  /* Headings, icons */
+  --blue-cobalt:   #0055e6;  /* Primary CTA */
+  --blue-electric: #1a7fff;  /* Hover state, active links */
+  --blue-bright:   #5ca8ff;  /* Highlights, illustrations */
+  --blue-sky:      #93c4ff;  /* Charts, decorative */
+  --blue-mist:     #c8e2ff;  /* Borders on blue surfaces */
+  --blue-haze:     #ddeeff;  /* Badge fills, tinted bg */
+
+  /* ─── Oranges ─────────────────────────────────────────────── */
+  --orange-ember:     #8a1f00;  /* Deep warning, text on light */
+  --orange-flame:     #c43600;  /* Strong accent, icon fills */
+  --orange-blaze:     #ff5c00;  /* Secondary CTA, bold action */
+  --orange-tangerine: #ff7a1a;  /* Hover on orange */
+  --orange-amber:     #ffa040;  /* Charts, illustrations */
+  --orange-peach:     #ffc470;  /* Soft decorative tint */
+  --orange-tint:      #fff0e0;  /* Badge fill — pairing: --orange-ember text */
+
+  /* ─── Reds ────────────────────────────────────────────────── */
+  --red-crimson: #b31515;  /* Error text on light */
+  --red-signal:  #e02020;  /* Danger button, alert icon */
+  --red-hot:     #ff4d4d;  /* Hover state, active error */
+  --red-tint:    #ffe8e8;  /* Danger badge fill */
+  --red-coral:   #ffeae3;  /* Softer error surface */
+
+  /* ─── Typography (blue-dark scale) ───────────────────────── */
+  --text-ink:       #0a0f1e;   /* Max contrast headings */
+  --text-title:     #0a1a3d;   /* Section headings */
+  --text-body:      #1e3464;   /* Body copy */
+  --text-secondary: #3a5280;   /* Labels, subtitles */
+  --text-muted:     #5572a0;   /* Captions, timestamps */
+  --text-faint:     #8aabcc;   /* Placeholders, disabled */
+  --text-on-accent: #ffffff;
+
+  /* ─── Borders ─────────────────────────────────────────────── */
+  --border-hairline: #e0eaf8;  /* Faintest dividers */
+  --border-default:  #c8d8f0;  /* Cards, inputs */
+  --border-strong:   #a0bcdf;  /* Emphasis, focus rings */
+
+  /* ─── Semantic shortcuts ──────────────────────────────────── */
+  --primary:       var(--blue-cobalt);
+  --primary-hover: var(--blue-electric);
+  --primary-tint:  var(--blue-haze);
+  --accent:        var(--orange-blaze);
+  --accent-hover:  var(--orange-tangerine);
+  --accent-tint:   var(--orange-tint);
+  --danger:        var(--red-signal);
+  --danger-tint:   var(--red-tint);
+
+  /* ─── Gradient surfaces ───────────────────────────────────── */
+  --gradient-blue:   linear-gradient(120deg, #eef4ff 0%, #ddeeff 100%);
+  --gradient-ember:  linear-gradient(120deg, #fff8f5 0%, #ffeae3 100%);
+  --gradient-aurora: linear-gradient(120deg, #f0f4ff 0%, #ffe8e8 100%);
+  --gradient-solar:  linear-gradient(120deg, #fffbf0 0%, #fff0e0 100%);
+
+  /* ─── Shadows (blue-tinted) ───────────────────────────────── */
+  --shadow-xs: 0 1px 3px  rgba(0, 50, 160, 0.06),
+               0 1px 2px  rgba(0, 50, 160, 0.04);
+  --shadow-sm: 0 4px 12px rgba(0, 50, 160, 0.08),
+               0 2px 4px  rgba(0, 50, 160, 0.04);
+  --shadow-md: 0 8px 24px rgba(0, 50, 160, 0.10),
+               0 3px 6px  rgba(0, 50, 160, 0.05);
+  --shadow-lg: 0 16px 48px rgba(0, 50, 160, 0.12),
+               0 6px 12px rgba(0, 50, 160, 0.06);
+
+  /* ─── Radii ───────────────────────────────────────────────── */
+  --radius-sm: 6px;
+  --radius:    8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}
+
+body {
+    background-color: var(--white-cloud);
+}
+form {
+    border-radius: 20px;
+    padding: 50px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--white-sky);
+    gap: 50px;
+    width: min(90vw, 400px);
+    border: 2px var(--blue-bright) solid;
+    box-shadow:
+        0 0 10px var(--blue-sky),
+    ;
+    backdrop-filter: blur(12px);
+}
+
+input {
+    font-size: 20px;
+    font-weight: 300;
+    font-family: Arial, Helvetica, sans-serif;
+    border-radius: 10px;
+    background-color: var(--white-ice);
+    padding: 10px;
+    box-shadow:
+        0 0 10px var(--blue-electric);
+    ;
+}
+
+button {
+    color: var(--blue-mist);
+    font-size: 20px;
+    font-weight: 100;
+    border-radius: 10px;
+    background-color: var(--primary);
+    padding: 10px;
+    transition: all 0.2s ease;
+    box-shadow:
+        0 0 5px var(--blue-haze);
+    ;
+}
+button:hover{
+    color: var(--blue-navy);
+    background: var(--gradient-blue);
+    transform : scale(0.95), translateY(2px);
+}

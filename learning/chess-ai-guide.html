@@ -1,0 +1,2480 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chess AI & Neural Networks — Complete Guide</title>
+  <style>
+    :root {
+      --bg: #faf8f4;
+      --bg2: #f2efe8;
+      --bg3: #e8e4da;
+      --border: #d8d2c4;
+      --text: #3caca7;
+      --text-dim: #7a7060;
+      --text-head: #33c39d;
+      --accent: #c84b2f;
+      --accent2: #2563a8;
+      --green: #1a6b3c;
+      --orange: #b85c00;
+      --purple: #6b3fa0;
+      --teal: #0f766e;
+      --code-bg: #121213;
+      --code-text: #e8e4d8;
+
+      --font-body: 'Georgia', 'Times New Roman', serif;
+      --font-ui: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: 'Courier New', 'Consolas', 'Menlo', monospace;
+      --font-disp: Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+
+    /* ── NAV ── */
+    nav {
+      width: 270px;
+      min-width: 270px;
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      padding: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      font-size: 12px;
+    }
+
+    .nav-logo {
+      padding: 1.5rem 1.5rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--text-head);
+      color: #faf8f4;
+    }
+
+    .nav-logo h1 {
+      font-family: var(--font-disp);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0;
+      color: #faf8f4;
+    }
+
+    .nav-logo p {
+      font-size: 11px;
+      color: #a09888;
+      margin-top: 3px;
+    }
+
+    .nav-section {
+      padding: 0.9rem 1.5rem 0.2rem;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-top: 0.25rem;
+    }
+
+    nav a {
+      display: block;
+      padding: 3px 1.5rem 3px 1.5rem;
+      color: var(--text-dim);
+      text-decoration: none;
+      border-left: 2px solid transparent;
+      transition: all 0.12s;
+    }
+
+    nav a:hover {
+      color: var(--text-head);
+      border-left-color: var(--accent);
+      background: var(--bg3);
+    }
+
+    /* ── MAIN ── */
+    main {
+      flex: 1;
+      max-width: 880px;
+      padding: 3.5rem 4rem;
+      overflow-x: hidden;
+    }
+
+    /* ── TYPOGRAPHY ── */
+    h1 {
+      font-family: var(--font-disp);
+      font-size: 2.6rem;
+      font-weight: 700;
+      color: var(--text-head);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-family: var(--font-disp);
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text-head);
+      margin: 3.5rem 0 1rem;
+      padding-top: 1.5rem;
+      border-top: 2px solid var(--text-head);
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-head);
+      margin: 2rem 0 0.6rem;
+    }
+
+    h4 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin: 1.5rem 0 0.5rem;
+    }
+
+    p {
+      margin: 0.75rem 0;
+    }
+
+    ul,
+    ol {
+      margin: 0.75rem 0 0.75rem 1.75rem;
+    }
+
+    li {
+      margin: 0.35rem 0;
+    }
+
+    strong {
+      color: var(--text-head);
+      font-weight: 700;
+    }
+
+    em {
+      color: var(--orange);
+      font-style: normal;
+      font-weight: 600;
+    }
+
+    /* ── CODE ── */
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.8em;
+      background: var(--bg3);
+      color: var(--accent);
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+    }
+
+    pre {
+      background: var(--code-bg);
+      border-radius: 8px;
+      padding: 1.4rem 1.6rem;
+      margin: 1rem 0 1.5rem;
+      overflow-x: auto;
+      border: 1px solid #3a3830;
+    }
+
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--code-text);
+      font-size: 0.8rem;
+      line-height: 1.75;
+    }
+
+    .pre-label {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.3rem;
+    }
+
+    /* Syntax */
+    .kw {
+      color: #c792ea;
+    }
+
+    .fn {
+      color: #82aaff;
+    }
+
+    .str {
+      color: #c3e88d;
+    }
+
+    .num {
+      color: #f78c6c;
+    }
+
+    .cmt {
+      color: #546e7a;
+      font-style: italic;
+    }
+
+    .cl {
+      color: #ffcb6b;
+    }
+
+    .prop {
+      color: #89ddff;
+    }
+
+    .op {
+      color: #89ddff;
+    }
+
+    /* ── CALLOUTS ── */
+    .callout {
+      border-left: 3px solid;
+      border-radius: 0 6px 6px 0;
+      padding: 0.9rem 1.2rem;
+      margin: 1.2rem 0;
+      font-size: 0.92rem;
+    }
+
+    .callout.info {
+      border-color: var(--accent2);
+      background: rgba(37, 99, 168, 0.07);
+    }
+
+    .callout.warn {
+      border-color: var(--orange);
+      background: rgba(184, 92, 0, 0.07);
+    }
+
+    .callout.tip {
+      border-color: var(--green);
+      background: rgba(26, 107, 60, 0.07);
+    }
+
+    .callout.key {
+      border-color: var(--accent);
+      background: rgba(200, 75, 47, 0.07);
+    }
+
+    .callout.math {
+      border-color: var(--purple);
+      background: rgba(107, 63, 160, 0.07);
+    }
+
+    .callout-title {
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.3rem;
+    }
+
+    .callout.info .callout-title {
+      color: var(--accent2);
+    }
+
+    .callout.warn .callout-title {
+      color: var(--orange);
+    }
+
+    .callout.tip .callout-title {
+      color: var(--green);
+    }
+
+    .callout.key .callout-title {
+      color: var(--accent);
+    }
+
+    .callout.math .callout-title {
+      color: var(--purple);
+    }
+
+    /* ── TABLES ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 1.5rem;
+      font-size: 0.87rem;
+    }
+
+    th {
+      background: var(--text-head);
+      color: #faf8f4;
+      text-align: left;
+      padding: 8px 14px;
+      font-weight: 600;
+    }
+
+    td {
+      padding: 7px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:hover td {
+      background: var(--bg2);
+    }
+
+    /* ── BADGES ── */
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 2px 8px;
+      border-radius: 3px;
+      margin-right: 4px;
+    }
+
+    .badge-red {
+      background: rgba(200, 75, 47, 0.12);
+      color: var(--accent);
+    }
+
+    .badge-blue {
+      background: rgba(37, 99, 168, 0.12);
+      color: var(--accent2);
+    }
+
+    .badge-green {
+      background: rgba(26, 107, 60, 0.12);
+      color: var(--green);
+    }
+
+    .badge-purple {
+      background: rgba(107, 63, 160, 0.12);
+      color: var(--purple);
+    }
+
+    .badge-teal {
+      background: rgba(15, 118, 110, 0.12);
+      color: var(--teal);
+    }
+
+    /* ── DIAGRAM ── */
+    .diagram {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem 2rem;
+      margin: 1rem 0 1.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      line-height: 1.9;
+      color: var(--text-dim);
+      overflow-x: auto;
+    }
+
+    .diagram .hi {
+      color: var(--text-head);
+      font-weight: 700;
+    }
+
+    .diagram .red {
+      color: var(--accent);
+    }
+
+    .diagram .blu {
+      color: var(--accent2);
+    }
+
+    .diagram .grn {
+      color: var(--green);
+    }
+
+    .diagram .org {
+      color: var(--orange);
+    }
+
+    .diagram .pur {
+      color: var(--purple);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      border: 2px solid var(--text-head);
+      border-radius: 10px;
+      padding: 2.5rem 3rem 2rem;
+      margin-bottom: 3rem;
+      background: var(--text-head);
+      color: #faf8f4;
+    }
+
+    .hero h1 {
+      color: #faf8f4;
+    }
+
+    .hero p {
+      color: #b0a898;
+      margin-top: 0.75rem;
+      font-size: 1rem;
+    }
+
+    .hero .tags {
+      margin-top: 1.5rem;
+    }
+
+    /* ── MATH DISPLAY ── */
+    .math-block {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.2rem 2rem;
+      margin: 1rem 0;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      text-align: center;
+      color: var(--purple);
+      line-height: 2;
+    }
+
+    .math-label {
+      font-size: 11px;
+      color: var(--text-dim);
+      text-align: left;
+      font-family: var(--font-ui);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.3rem;
+    }
+
+    /* ── NEURON GRID ── */
+    .neural-vis {
+      background: var(--code-bg);
+      border-radius: 10px;
+      padding: 2rem;
+      margin: 1rem 0 1.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      color: #546e7a;
+      line-height: 2;
+      overflow-x: auto;
+    }
+
+    .neural-vis .node {
+      color: #82aaff;
+    }
+
+    .neural-vis .edge {
+      color: #3a4a50;
+    }
+
+    .neural-vis .act {
+      color: #c3e88d;
+    }
+
+    .neural-vis .label {
+      color: #89ddff;
+    }
+
+    /* ── STEPS ── */
+    .steps {
+      counter-reset: steps;
+      list-style: none;
+      margin-left: 0;
+    }
+
+    .steps li {
+      counter-increment: steps;
+      display: flex;
+      gap: 1rem;
+      margin: 0.9rem 0;
+    }
+
+    .steps li::before {
+      content: counter(steps);
+      min-width: 28px;
+      height: 28px;
+      background: var(--text-head);
+      color: var(--bg);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 2px;
+      flex-shrink: 0;
+      font-family: var(--font-ui);
+    }
+
+    /* ── CHAPTER TAG ── */
+    .chapter-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+    }
+
+    /* ── PHASE HEADER ── */
+    .phase-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      margin: 2rem 0 1rem;
+      border: 1px solid var(--border);
+    }
+
+    .phase-header.p1 {
+      background: rgba(37, 99, 168, 0.07);
+      border-color: var(--accent2);
+    }
+
+    .phase-header.p2 {
+      background: rgba(26, 107, 60, 0.07);
+      border-color: var(--green);
+    }
+
+    .phase-header.p3 {
+      background: rgba(107, 63, 160, 0.07);
+      border-color: var(--purple);
+    }
+
+    .phase-num {
+      font-size: 2rem;
+      font-weight: 700;
+      font-family: var(--font-disp);
+      opacity: 0.3;
+    }
+
+    .phase-header.p1 .phase-num {
+      color: var(--accent2);
+    }
+
+    .phase-header.p2 .phase-num {
+      color: var(--green);
+    }
+
+    .phase-header.p3 .phase-num {
+      color: var(--purple);
+    }
+
+    .phase-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-head);
+    }
+
+    .phase-sub {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2.5rem 0;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg2);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    @media (max-width: 900px) {
+      nav {
+        display: none;
+      }
+
+      main {
+        padding: 2rem 1.5rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+
+    <!-- ═══════════════════════ SIDEBAR ═══════════════════════ -->
+    <nav>
+      <div class="nav-logo">
+        <h1>Chess AI & Neural Networks</h1>
+        <p>Complete Study Guide</p>
+      </div>
+
+      <div class="nav-section">Foundations</div>
+      <a href="#s1">1. What is a Neural Network?</a>
+      <a href="#s2">2. The Neuron</a>
+      <a href="#s3">3. Layers</a>
+      <a href="#s4">4. Activation Functions</a>
+      <a href="#s5">5. Forward Pass</a>
+      <a href="#s6">6. Loss Functions</a>
+      <a href="#s7">7. Backpropagation</a>
+      <a href="#s8">8. Gradient Descent</a>
+      <a href="#s9">9. Overfitting &amp; Regularization</a>
+
+      <div class="nav-section">Chess Encoding</div>
+      <a href="#s10">10. Board as a Tensor</a>
+      <a href="#s11">11. Encoding Pieces</a>
+      <a href="#s12">12. Extra Channels</a>
+      <a href="#s13">13. Move Encoding</a>
+
+      <div class="nav-section">Phase 1 — Minimax</div>
+      <a href="#s14">14. The Game Tree</a>
+      <a href="#s15">15. Minimax Algorithm</a>
+      <a href="#s16">16. Alpha-Beta Pruning</a>
+      <a href="#s17">17. Evaluation Function</a>
+      <a href="#s18">18. Piece-Square Tables</a>
+      <a href="#s19">19. Move Ordering</a>
+      <a href="#s20">20. Iterative Deepening</a>
+
+      <div class="nav-section">Phase 2 — Neural Eval</div>
+      <a href="#s21">21. Network Architecture</a>
+      <a href="#s22">22. Training Data (PGN)</a>
+      <a href="#s23">23. Training Loop</a>
+      <a href="#s24">24. TensorFlow.js Code</a>
+      <a href="#s25">25. Plugging Into Minimax</a>
+
+      <div class="nav-section">Phase 3 — AlphaZero</div>
+      <a href="#s26">26. Monte Carlo Tree Search</a>
+      <a href="#s27">27. UCB1 &amp; PUCT</a>
+      <a href="#s28">28. Policy + Value Heads</a>
+      <a href="#s29">29. Self-Play Loop</a>
+      <a href="#s30">30. Training Pipeline</a>
+      <a href="#s31">31. Generations &amp; ELO</a>
+
+      <div class="nav-section">Integration</div>
+      <a href="#s32">32. Python vs TF.js</a>
+      <a href="#s33">33. Serving the Model</a>
+      <a href="#s34">34. Full Architecture</a>
+      <a href="#s35">35. Quick Reference</a>
+    </nav>
+
+    <!-- ═══════════════════════ MAIN ═══════════════════════ -->
+    <main>
+
+      <div class="hero">
+        <div class="chapter-tag" style="color:#c0b090">Complete Guide</div>
+        <h1>Chess AI &amp; Neural Networks</h1>
+        <p>From a blank board to a self-learning engine. Three phases, fully explained.</p>
+        <div class="tags">
+          <span class="badge badge-blue">Minimax</span>
+          <span class="badge badge-green">Neural Networks</span>
+          <span class="badge badge-purple">AlphaZero</span>
+          <span class="badge badge-teal">TensorFlow.js</span>
+          <span class="badge badge-red">Self-Play</span>
+        </div>
+      </div>
+
+
+      <!-- ════════════════════ FOUNDATIONS ════════════════════ -->
+
+      <div id="s1">
+        <div class="chapter-tag">Chapter 1 · Foundations</div>
+        <h2>1. What is a Neural Network?</h2>
+
+        <p>A neural network is a function approximator. That's all it is. You give it a pile of numbers, it gives you
+          back a pile of numbers. What makes it powerful is that it can <strong>learn any function</strong> given enough
+          examples, without you having to write the rules yourself.</p>
+
+        <p>For chess, you want to answer the question: <em>"given this board position, who is winning and by how
+            much?"</em> You could try to write that evaluation yourself (Phase 1 does exactly this). Or you could show a
+          neural network millions of positions from real games and let it figure out the answer on its own (Phase 2 and
+          3).</p>
+
+        <h3>The core insight</h3>
+        <p>Instead of programming rules like "a queen is worth 9 points" or "knights in the center are strong", you just
+          say: here are 10 million board positions from Grandmaster games, and here is who eventually won each one. The
+          network discovers the patterns itself — including patterns that humans never consciously articulated.</p>
+
+        <div class="callout key">
+          <div class="callout-title">The Key Mental Model</div>
+          A neural network is a series of matrix multiplications with non-linear squashing functions between them. Each
+          layer transforms the data into a new representation. By the final layer, the representation is useful enough
+          to make a good prediction. Training is the process of adjusting the numbers in those matrices to reduce
+          mistakes.
+        </div>
+      </div>
+
+
+      <!-- ─────────── SECTION 2 ─────────── -->
+      <div id="s2">
+        <h2>2. The Neuron</h2>
+
+        <p>A single neuron does three things:</p>
+        <ol class="steps">
+          <li>Takes a list of input numbers</li>
+          <li>Multiplies each input by a weight and adds a bias</li>
+          <li>Passes the result through an activation function</li>
+        </ol>
+
+        <div class="math-label">Single neuron computation</div>
+        <div class="math-block">
+          output = activation( (x₁×w₁) + (x₂×w₂) + (x₃×w₃) + ... + b )
+          <br>
+          or in compact form:
+          <br>
+          output = activation( Σ(xᵢ × wᵢ) + b )
+        </div>
+
+        <p>Where:</p>
+        <ul>
+          <li><code>xᵢ</code> — the input values (board squares, piece positions etc.)</li>
+          <li><code>wᵢ</code> — the weights (numbers the network learns during training)</li>
+          <li><code>b</code> — the bias (a single number that shifts the output up or down)</li>
+          <li><code>activation</code> — a non-linear function applied to the result (see section 4)</li>
+        </ul>
+
+        <h3>A concrete example</h3>
+        <p>Say a neuron receives 3 inputs: how many pieces white has (6), how many pieces black has (7), and whose turn
+          it is (1 = white, -1 = black). Suppose the weights are [0.5, -0.5, 0.1] and the bias is 0.2:</p>
+
+        <div class="math-block">
+          sum = (6 × 0.5) + (7 × -0.5) + (1 × 0.1) + 0.2
+          = 3.0 − 3.5 + 0.1 + 0.2
+          = −0.2
+          <br><br>
+          output = ReLU(−0.2) = 0 ← (ReLU clamps negatives to 0)
+        </div>
+
+        <p>That one neuron learned nothing useful yet — the weights are random at first. Training will adjust those
+          weights so that neurons collectively learn to detect useful patterns.</p>
+      </div>
+
+
+      <!-- ─────────── SECTION 3 ─────────── -->
+      <div id="s3">
+        <h2>3. Layers</h2>
+
+        <p>A single neuron is not very smart. The power comes from stacking thousands of them in layers.</p>
+
+        <div class="diagram">
+          <pre>
+
+      <span class="hi">Input Layer</span>     <span class="grn">Hidden Layers</span>       <span class="red">Output Layer</span>
+      ─────────────────────────────────────────────────────────────
+      <span class="blu">[x₁]</span>               <span class="grn">[h₁₁]</span>  <span class="grn">[h₂₁]</span>
+      <span class="blu">[x₂]</span>  ──────────→  <span class="grn">[h₁₂]</span>  <span class="grn">[h₂₂]</span>  ──────────→  <span class="red">[score]</span>
+      <span class="blu">[x₃]</span>               <span class="grn">[h₁₃]</span>  <span class="grn">[h₂₃]</span>
+      <span class="blu">...</span>               <span class="grn">[h₁₄]</span>
+      <span class="blu">[x₇₆₈]</span>
+      
+      <span class="blu">768 numbers</span>        <span class="grn">256    128</span>          <span class="red">1 number</span>
+      (board state)      neurons             (-1 to +1)
+    </pre>
+        </div>
+
+        <table>
+          <tr>
+            <th>Layer Type</th>
+            <th>Role</th>
+            <th>In Chess Eval Net</th>
+          </tr>
+          <tr>
+            <td>Input layer</td>
+            <td>Receives raw data</td>
+            <td>768 numbers (8×8×12 board tensor)</td>
+          </tr>
+          <tr>
+            <td>Hidden layers</td>
+            <td>Learn internal representations</td>
+            <td>2–6 layers of 64–512 neurons each</td>
+          </tr>
+          <tr>
+            <td>Output layer</td>
+            <td>Final prediction</td>
+            <td>1 neuron (−1 = black winning, +1 = white winning)</td>
+          </tr>
+        </table>
+
+        <h3>What do hidden layers actually learn?</h3>
+        <p>This is the beautiful part. Nobody tells them what to learn — they figure it out from the data. Early layers
+          tend to learn simple patterns (is there a piece on this square?). Middle layers combine those into more
+          abstract patterns (is there a pawn chain? is the king exposed?). Later layers combine those into high-level
+          assessments (is this a winning middlegame position?).</p>
+
+        <div class="callout info">
+          <div class="callout-title">Why "Deep" Learning?</div>
+          "Deep" just means many hidden layers. More layers = more abstract representations the network can learn. For
+          chess, a 4–6 layer network learns significantly more nuanced evaluation than a 1–2 layer network, because it
+          can build complex patterns on top of simpler ones.
+        </div>
+      </div>
+
+
+      <!-- ─────────── SECTION 4 ─────────── -->
+      <div id="s4">
+        <h2>4. Activation Functions</h2>
+
+        <p>Without activation functions, stacking layers would be useless — a stack of linear operations is still just
+          one linear operation. Activations introduce non-linearity, which is what lets networks learn complex patterns.
+        </p>
+
+        <table>
+          <tr>
+            <th>Function</th>
+            <th>Formula</th>
+            <th>Output Range</th>
+            <th>Use When</th>
+          </tr>
+          <tr>
+            <td><strong>ReLU</strong></td>
+            <td><code>max(0, x)</code></td>
+            <td>0 to ∞</td>
+            <td>Hidden layers — fast, works well in practice</td>
+          </tr>
+          <tr>
+            <td><strong>Tanh</strong></td>
+            <td><code>(eˣ − e⁻ˣ) / (eˣ + e⁻ˣ)</code></td>
+            <td>−1 to +1</td>
+            <td>Output layer of value head (perfect for win/loss score)</td>
+          </tr>
+          <tr>
+            <td><strong>Sigmoid</strong></td>
+            <td><code>1 / (1 + e⁻ˣ)</code></td>
+            <td>0 to 1</td>
+            <td>Binary classification (is this move legal?)</td>
+          </tr>
+          <tr>
+            <td><strong>Softmax</strong></td>
+            <td><code>eˣᵢ / Σeˣⱼ</code></td>
+            <td>0 to 1 (sums to 1)</td>
+            <td>Output layer of policy head (probability over all moves)</td>
+          </tr>
+        </table>
+
+        <div class="math-label">ReLU — the most common hidden layer activation</div>
+        <div class="math-block">
+          f(x) = max(0, x)
+
+          f(−5.2) = 0 f(0) = 0 f(3.7) = 3.7
+        </div>
+
+        <p>ReLU is so popular because it's computationally trivial, doesn't saturate for positive values (unlike
+          sigmoid), and works surprisingly well. Most modern networks use ReLU or a variant (Leaky ReLU, GELU) in all
+          hidden layers.</p>
+
+        <div class="math-label">Tanh — ideal for the chess value output</div>
+
+        <div class="math-block">
+          <pre>
+      f(x) = tanh(x)
+      
+      f(−∞) → −1     f(0) = 0     f(+∞) → +1
+      
+      Interpretation: −1 = black wins with certainty, +1 = white wins with certainty
+    </pre>
+        </div>
+      </div>
+
+
+      <!-- ─────────── SECTION 5 ─────────── -->
+      <div id="s5">
+        <h2>5. Forward Pass</h2>
+
+        <p>A forward pass is just running data through the network from input to output. No learning happens — you're
+          just computing a prediction.</p>
+
+        <pre><code><span class="kw">function</span> <span class="fn">forwardPass</span>(input, weights, biases) {
+  <span class="kw">let</span> current <span class="op">=</span> input; <span class="cmt">// shape: [768] for chess board</span>
+
+  <span class="cmt">// Pass through each layer</span>
+  <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="num">0</span>; i <span class="op">&lt;</span> weights.<span class="prop">length</span>; i<span class="op">++</span>) {
+    <span class="cmt">// Matrix multiply: current layer output = input × weights + bias</span>
+    <span class="kw">const</span> z <span class="op">=</span> <span class="fn">matMul</span>(current, weights[i]).<span class="fn">add</span>(biases[i]);
+
+    <span class="cmt">// Apply activation (ReLU for hidden, tanh for final layer)</span>
+    <span class="kw">const</span> isLastLayer <span class="op">=</span> i <span class="op">===</span> weights.<span class="prop">length</span> <span class="op">-</span> <span class="num">1</span>;
+    current <span class="op">=</span> isLastLayer ? <span class="fn">tanh</span>(z) : <span class="fn">relu</span>(z);
+  }
+
+  <span class="kw">return</span> current; <span class="cmt">// a number between -1 and +1</span>
+}</code></pre>
+
+        <p>In TensorFlow.js, this all happens automatically when you call <code>model.predict(input)</code>. The
+          framework handles the matrix math, activation functions, and memory management. You just define the
+          architecture and call predict.</p>
+      </div>
+
+
+      <!-- ─────────── SECTION 6 ─────────── -->
+      <div id="s6">
+        <h2>6. Loss Functions</h2>
+
+        <p>A loss function measures <strong>how wrong the network's prediction is</strong>. Training is the process of
+          making the loss as small as possible. The loss is a single number — 0 means perfect predictions, large means
+          terrible predictions.</p>
+
+        <table>
+          <tr>
+            <th>Loss Function</th>
+            <th>Use For</th>
+            <th>Formula</th>
+          </tr>
+          <tr>
+            <td>Mean Squared Error (MSE)</td>
+            <td>Regression (predicting a number like a score)</td>
+            <td><code>mean( (predicted − actual)² )</code></td>
+          </tr>
+          <tr>
+            <td>Binary Cross-Entropy</td>
+            <td>Two-class classification</td>
+            <td><code>−(y·log(ŷ) + (1−y)·log(1−ŷ))</code></td>
+          </tr>
+          <tr>
+            <td>Categorical Cross-Entropy</td>
+            <td>Multi-class (policy head — which move?)</td>
+            <td><code>−Σ(yᵢ · log(ŷᵢ))</code></td>
+          </tr>
+        </table>
+
+        <h3>For the chess value head — MSE</h3>
+        <div class="math-block">
+          Prediction: network says +0.3 (slightly white advantage)
+          Actual: white won this game → label is +1.0
+
+          Loss = (0.3 − 1.0)² = (−0.7)² = 0.49
+
+          After training on millions of positions, the network learns
+          to produce +0.8 or +0.9 for positions where white eventually won
+        </div>
+
+        <h3>For the chess policy head — Cross-Entropy</h3>
+        <div class="math-block">
+          Network outputs probabilities for all 1968 possible moves:
+          e2-e4: 0.31, d2-d4: 0.22, e2-e3: 0.08, ... (sums to 1.0)
+
+          Actual move played in the game: e2-e4 → label is [1, 0, 0, ...]
+          Loss = −log(0.31) = 1.17
+
+          If it predicted e2-e4: 0.95 → Loss = −log(0.95) = 0.05 (much lower)
+        </div>
+      </div>
+
+
+      <!-- ─────────── SECTION 7 ─────────── -->
+      <div id="s7">
+        <h2>7. Backpropagation</h2>
+
+        <p>Backpropagation is the algorithm that figures out <strong>how much each weight contributed to the
+            error</strong>, so we know which direction to adjust it. It works backwards from the loss through the
+          network using the chain rule of calculus.</p>
+
+        <p>You don't need to implement backprop yourself — TensorFlow handles it. But understanding what it does helps
+          you debug training.</p>
+
+        <h3>Intuition: blame attribution</h3>
+        <p>Imagine the network predicted +0.3 but the right answer was +1.0. We need to adjust weights to make future
+          predictions higher. Backprop asks: which neurons in the last layer contributed most to this low output? Then:
+          which neurons in the second-to-last layer contributed to those neurons? And so on, back to the input layer.
+        </p>
+
+        <div class="diagram">
+          Forward pass → compute prediction → compute loss
+          ↓
+          Backward pass ← adjust weights ← compute gradients
+
+          <span class="hi">Gradient</span> = how much does the loss change if I nudge this weight slightly?
+          positive gradient → decrease the weight (it was pushing loss up)
+          negative gradient → increase the weight (it was pulling loss down)
+        </div>
+
+        <div class="callout math">
+          <div class="callout-title">The Chain Rule (the heart of backprop)</div>
+          <p>If <code>loss = f(g(w))</code>, then <code>d(loss)/dw = d(f)/d(g) × d(g)/dw</code></p>
+          <p>Backprop applies this recursively through every layer. The gradient at each layer is the product of all the
+            gradients of the layers above it. This is why it's called "back"-propagation — the error signal flows
+            backward through the layers.</p>
+        </div>
+      </div>
+
+
+      <!-- ─────────── SECTION 8 ─────────── -->
+      <div id="s8">
+        <h2>8. Gradient Descent</h2>
+
+        <p>Once backprop tells us the gradient of each weight, gradient descent uses that information to update the
+          weights:</p>
+
+        <div class="math-block">
+          new_weight = old_weight − (learning_rate × gradient)
+        </div>
+
+        <p><strong>Learning rate</strong> is the most important hyperparameter. Too high: weights jump around, training
+          is unstable. Too low: training is slow, might get stuck.</p>
+
+        <table>
+          <tr>
+            <th>Optimizer</th>
+            <th>How It Works</th>
+            <th>When to Use</th>
+          </tr>
+          <tr>
+            <td>SGD</td>
+            <td>Basic gradient descent, one batch at a time</td>
+            <td>Simple, but needs careful tuning</td>
+          </tr>
+          <tr>
+            <td>Adam</td>
+            <td>Adapts learning rate per weight using running averages</td>
+            <td>Default choice — works well almost everywhere</td>
+          </tr>
+          <tr>
+            <td>SGD + Momentum</td>
+            <td>Adds "velocity" to weight updates, smooths path</td>
+            <td>AlphaZero used this for large-scale training</td>
+          </tr>
+        </table>
+
+        <pre><code><span class="cmt">// In TensorFlow.js, you just pick an optimizer:</span>
+<span class="kw">const</span> model <span class="op">=</span> tf.<span class="fn">sequential</span>();
+model.<span class="fn">compile</span>({
+  optimizer: tf.train.<span class="fn">adam</span>(<span class="num">0.001</span>),  <span class="cmt">// learning rate = 0.001</span>
+  loss: <span class="str">'meanSquaredError'</span>,
+  metrics: [<span class="str">'mae'</span>]
+});
+
+<span class="cmt">// Then fit() does forward pass + backprop + gradient descent for you:</span>
+<span class="kw">await</span> model.<span class="fn">fit</span>(xTrain, yTrain, {
+  epochs: <span class="num">50</span>,
+  batchSize: <span class="num">256</span>,
+  validationSplit: <span class="num">0.1</span>
+});</code></pre>
+
+        <h3>Batch size — why not update on every single example?</h3>
+        <p>Computing the gradient on a single example is noisy. Computing it on the entire dataset is slow. A mini-batch
+          of 64–512 examples gives you the best of both: a good estimate of the gradient and fast computation. This is
+          called Stochastic Gradient Descent (SGD) or mini-batch gradient descent.</p>
+      </div>
+
+
+      <!-- ─────────── SECTION 9 ─────────── -->
+      <div id="s9">
+        <h2>9. Overfitting &amp; Regularization</h2>
+
+        <p><strong>Overfitting</strong> is when a network memorizes the training data instead of learning generalizable
+          patterns. It performs great on training examples but terribly on new positions it hasn't seen.</p>
+
+        <div class="diagram">
+          <span class="grn">Underfitting:</span> network is too simple, can't learn the patterns
+          <span class="hi">Good fit:</span> network learns the pattern, generalizes to new data
+          <span class="red">Overfitting:</span> network memorizes training data, fails on new data
+
+          How to detect: training loss is low, but validation loss is high
+        </div>
+
+        <h3>Techniques to fight overfitting</h3>
+
+        <table>
+          <tr>
+            <th>Technique</th>
+            <th>What It Does</th>
+            <th>How to Use</th>
+          </tr>
+          <tr>
+            <td>Dropout</td>
+            <td>Randomly zeroes some neurons during training, forces redundancy</td>
+            <td><code>tf.layers.dropout({ rate: 0.3 })</code> after hidden layers</td>
+          </tr>
+          <tr>
+            <td>L2 Regularization</td>
+            <td>Penalizes large weights, keeps them small and spread out</td>
+            <td><code>kernelRegularizer: tf.regularizers.l2({ l2: 0.001 })</code></td>
+          </tr>
+          <tr>
+            <td>More training data</td>
+            <td>Network can't memorize what it can't hold in memory</td>
+            <td>Use Lichess database — 4+ billion positions available free</td>
+          </tr>
+          <tr>
+            <td>Early stopping</td>
+            <td>Stop training when validation loss stops improving</td>
+            <td>Monitor <code>val_loss</code>, save best checkpoint</td>
+          </tr>
+        </table>
+
+        <pre><code><span class="cmt">// Adding dropout to a layer in TensorFlow.js</span>
+model.<span class="fn">add</span>(tf.layers.<span class="fn">dense</span>({ units: <span class="num">256</span>, activation: <span class="str">'relu'</span> }));
+model.<span class="fn">add</span>(tf.layers.<span class="fn">dropout</span>({ rate: <span class="num">0.3</span> })); <span class="cmt">// drops 30% of neurons randomly during training</span>
+model.<span class="fn">add</span>(tf.layers.<span class="fn">dense</span>({ units: <span class="num">128</span>, activation: <span class="str">'relu'</span> }));
+model.<span class="fn">add</span>(tf.layers.<span class="fn">dropout</span>({ rate: <span class="num">0.2</span> }));
+model.<span class="fn">add</span>(tf.layers.<span class="fn">dense</span>({ units: <span class="num">1</span>,   activation: <span class="str">'tanh'</span> }));</code></pre>
+      </div>
+
+
+      <!-- ════════════════════ CHESS ENCODING ════════════════════ -->
+
+      <div id="s10">
+        <div class="chapter-tag">Chapter 2 · Chess Encoding</div>
+        <h2>10. Board as a Tensor</h2>
+
+        <p>A neural network works with numbers, not chess symbols. You need to translate the board into a tensor — a
+          multi-dimensional array of numbers.</p>
+
+        <p>The standard encoding is <em>an 8×8 grid with 12 channels</em> — one channel per piece type per color:</p>
+
+        <div class="diagram">
+          <pre>
+
+      <span class="hi">Shape: [8, 8, 12]    →    768 total numbers</span>
+      
+      Channel  0:  white pawns        1 if white pawn is on this square, else 0
+      Channel  1:  white knights
+      Channel  2:  white bishops
+      Channel  3:  white rooks
+      Channel  4:  white queens
+      Channel  5:  white king
+      Channel  6:  black pawns
+      Channel  7:  black knights
+      Channel  8:  black bishops
+      Channel  9:  black rooks
+      Channel 10:  black queens
+      Channel 11:  black king
+      
+      Example: e2 has a white pawn on it at game start
+      board[6][4][0] = 1   (row 6, col 4, channel 0 = white pawn)
+      all other channels at [6][4] = 0
+    </pre>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">Why Not Just One Channel?</div>
+          You could encode each square as a single number (wP=1, wN=2... bP=−1... empty=0). But a neural network treats
+          numbers as magnitudes — it would think a black pawn (−1) is "less than" an empty square (0). Separate binary
+          channels eliminate this problem — each channel is an unambiguous yes/no question about one piece type.
+        </div>
+      </div>
+
+
+      <!-- ─────────── SECTION 11 ─────────── -->
+      <div id="s11">
+        <h2>11. Encoding Pieces in Code</h2>
+
+        <pre><code><span class="kw">const</span> PIECE_CHANNELS <span class="op">=</span> {
+  <span class="str">'wP'</span>: <span class="num">0</span>, <span class="str">'wN'</span>: <span class="num">1</span>, <span class="str">'wB'</span>: <span class="num">2</span>, <span class="str">'wR'</span>: <span class="num">3</span>, <span class="str">'wQ'</span>: <span class="num">4</span>, <span class="str">'wK'</span>: <span class="num">5</span>,
+  <span class="str">'bP'</span>: <span class="num">6</span>, <span class="str">'bN'</span>: <span class="num">7</span>, <span class="str">'bB'</span>: <span class="num">8</span>, <span class="str">'bR'</span>: <span class="num">9</span>, <span class="str">'bQ'</span>:<span class="num">10</span>, <span class="str">'bK'</span>:<span class="num">11</span>
+};
+
+<span class="kw">function</span> <span class="fn">boardToTensor</span>(board) {
+  <span class="cmt">// Create a flat array of 768 zeros (8×8×12)</span>
+  <span class="kw">const</span> tensor <span class="op">=</span> <span class="kw">new</span> Float32Array(<span class="num">8</span> <span class="op">*</span> <span class="num">8</span> <span class="op">*</span> <span class="num">12</span>);
+
+  board.<span class="fn">forEach</span>((row, rowIdx) <span class="op">=></span> {
+    row.<span class="fn">forEach</span>((piece, colIdx) <span class="op">=></span> {
+      <span class="kw">if</span> (!piece) <span class="kw">return</span>; <span class="cmt">// empty square — stays 0</span>
+
+      <span class="kw">const</span> channel <span class="op">=</span> PIECE_CHANNELS[piece];
+      <span class="kw">const</span> index   <span class="op">=</span> (rowIdx <span class="op">*</span> <span class="num">8</span> <span class="op">*</span> <span class="num">12</span>) <span class="op">+</span> (colIdx <span class="op">*</span> <span class="num">12</span>) <span class="op">+</span> channel;
+      tensor[index]  <span class="op">=</span> <span class="num">1</span>;
+    });
+  });
+
+  <span class="cmt">// Wrap in a TensorFlow tensor with explicit shape</span>
+  <span class="kw">return</span> tf.<span class="fn">tensor</span>(tensor, [<span class="num">1</span>, <span class="num">8</span>, <span class="num">8</span>, <span class="num">12</span>]); <span class="cmt">// batch of 1 for inference</span>
+}
+
+<span class="cmt">// Usage:</span>
+<span class="kw">const</span> input  <span class="op">=</span> <span class="fn">boardToTensor</span>(game.<span class="prop">board</span>);
+<span class="kw">const</span> output <span class="op">=</span> model.<span class="fn">predict</span>(input);
+<span class="kw">const</span> score  <span class="op">=</span> output.<span class="fn">dataSync</span>()[<span class="num">0</span>]; <span class="cmt">// number between -1 and +1</span></code></pre>
+      </div>
+
+
+      <!-- ─────────── SECTION 12 ─────────── -->
+      <div id="s12">
+        <h2>12. Extra Channels</h2>
+
+        <p>The 12-channel board alone is missing important context. A complete encoding adds extra channels (or a flat
+          extra input) for game state that can't be inferred from the pieces:</p>
+
+        <table>
+          <tr>
+            <th>Extra Channel</th>
+            <th>Value</th>
+            <th>Why It Matters</th>
+          </tr>
+          <tr>
+            <td>Whose turn</td>
+            <td>1 = white, 0 = black (all 8×8)</td>
+            <td>Same position means different things for different sides</td>
+          </tr>
+          <tr>
+            <td>White can castle kingside</td>
+            <td>1 or 0 (all 8×8)</td>
+            <td>Castling rights affect strategy fundamentally</td>
+          </tr>
+          <tr>
+            <td>White can castle queenside</td>
+            <td>1 or 0</td>
+            <td>Same</td>
+          </tr>
+          <tr>
+            <td>Black can castle kingside</td>
+            <td>1 or 0</td>
+            <td>Same</td>
+          </tr>
+          <tr>
+            <td>Black can castle queenside</td>
+            <td>1 or 0</td>
+            <td>Same</td>
+          </tr>
+          <tr>
+            <td>En passant target square</td>
+            <td>1 on the target square</td>
+            <td>Legal moves change when en passant is available</td>
+          </tr>
+          <tr>
+            <td>Move count (50-move rule)</td>
+            <td>number / 50 (normalized)</td>
+            <td>Affects draw detection</td>
+          </tr>
+        </table>
+
+        <p>AlphaZero used 119 channels total (12 piece channels × 8 history frames, plus 7 extra state channels). For
+          your project, starting with 12 channels is fine and will give good results.</p>
+      </div>
+
+
+      <!-- ─────────── SECTION 13 ─────────── -->
+      <div id="s13">
+        <h2>13. Move Encoding</h2>
+
+        <p>The policy head needs to output a probability for every possible move. In chess, there are at most 1968
+          distinct moves (this is a standard upper bound used by AlphaZero):</p>
+
+        <div class="diagram">
+          <pre>
+
+      <span class="hi">1968 move encoding:</span>
+      
+      For each of the 64 squares as a source square (from):
+      × 56 possible destinations for queen-like moves (7 directions × 8 distances)
+      × 8  possible knight moves
+      × 9  underpromotion moves (only for pawns)
+      
+      <span class="hi">In practice for your bot:</span>
+      Simpler approach: generate only LEGAL moves for this position
+      Policy head outputs probabilities only for legal moves
+      (fewer outputs, but you need to map them consistently)
+    </pre>
+        </div>
+
+        <pre><code><span class="cmt">// Encode a move as a single index 0-1967</span>
+<span class="kw">function</span> <span class="fn">moveToIndex</span>(from, to) {
+  <span class="kw">const</span> [fr, fc] <span class="op">=</span> from;
+  <span class="kw">const</span> [tr, tc] <span class="op">=</span> to;
+  <span class="cmt">// from square (0-63) × 64 possible to squares</span>
+  <span class="kw">return</span> (fr <span class="op">*</span> <span class="num">8</span> <span class="op">+</span> fc) <span class="op">*</span> <span class="num">64</span> <span class="op">+</span> (tr <span class="op">*</span> <span class="num">8</span> <span class="op">+</span> tc);
+  <span class="cmt">// This gives 64×64 = 4096 slots (a superset of valid moves)</span>
+  <span class="cmt">// Simpler than 1968 and fine for learning purposes</span>
+}
+
+<span class="kw">function</span> <span class="fn">indexToMove</span>(index) {
+  <span class="kw">const</span> fromSquare <span class="op">=</span> Math.<span class="fn">floor</span>(index <span class="op">/</span> <span class="num">64</span>);
+  <span class="kw">const</span> toSquare   <span class="op">=</span> index <span class="op">%</span> <span class="num">64</span>;
+  <span class="kw">return</span> {
+    from: [Math.<span class="fn">floor</span>(fromSquare <span class="op">/</span> <span class="num">8</span>), fromSquare <span class="op">%</span> <span class="num">8</span>],
+    to:   [Math.<span class="fn">floor</span>(toSquare   <span class="op">/</span> <span class="num">8</span>), toSquare   <span class="op">%</span> <span class="num">8</span>]
+  };
+}</code></pre>
+      </div>
+
+
+      <!-- ════════════════════ PHASE 1 ════════════════════ -->
+
+      <div id="s14">
+        <div class="phase-header p1">
+          <div class="phase-num">1</div>
+          <div>
+            <div class="phase-title">Phase 1 — Minimax Bot</div>
+            <div class="phase-sub">Rule-based search · No machine learning · Build this first</div>
+          </div>
+        </div>
+
+        <div class="chapter-tag">Chapter 3 · Minimax</div>
+        <h2>14. The Game Tree</h2>
+
+        <p>Chess is a two-player zero-sum game. What's good for white is equally bad for black. The game tree represents
+          all possible futures: every node is a board position, every edge is a move.</p>
+
+        <div class="diagram">
+          <pre>
+
+      <span class="hi">Current position</span>            depth 0   (1 node)
+      ├── white plays e4
+      │       ├── black plays e5        depth 1   (~30 nodes)
+      │       │       ├── white plays ...
+      │       │       └── white plays ...
+      │       └── black plays c5        depth 2   (~900 nodes)
+      ├── white plays d4               depth 3   (~27,000 nodes)
+      └── white plays Nf3              depth 4   (~800,000 nodes)
+      
+      Average branching factor in chess: ~30 legal moves per position
+      At depth 4: 30⁴ = 810,000 positions to evaluate
+      At depth 6: 30⁶ = 729,000,000  ← alpha-beta makes this feasible
+    </pre>
+        </div>
+
+        <p>The key insight: <strong>you don't need to search the whole tree</strong>. If you assume both players play
+          optimally, you can prune away huge portions of the tree that can't possibly affect the best move (alpha-beta
+          pruning, section 16).</p>
+      </div>
+
+
+      <!-- ─────────── SECTION 15 ─────────── -->
+      <div id="s15">
+        <h2>15. Minimax Algorithm</h2>
+
+        <p>Minimax works on a simple principle: white wants to <em>maximize</em> the score, black wants to
+          <em>minimize</em> it. Each player assumes the opponent plays optimally.
+        </p>
+
+        <pre><code><span class="kw">function</span> <span class="fn">minimax</span>(game, depth, isMaximizing) {
+  <span class="cmt">// Base case: game over, or we've hit our depth limit</span>
+  <span class="kw">if</span> (depth <span class="op">===</span> <span class="num">0</span> <span class="op">||</span> game.<span class="prop">status</span> <span class="op">===</span> <span class="str">'finished'</span>) {
+    <span class="kw">return</span> <span class="fn">evaluate</span>(game); <span class="cmt">// static evaluation of the position</span>
+  }
+
+  <span class="kw">const</span> legalMoves <span class="op">=</span> <span class="fn">getAllLegalMoves</span>(game);
+
+  <span class="kw">if</span> (isMaximizing) {
+    <span class="cmt">// White's turn — find the move that gives the HIGHEST score</span>
+    <span class="kw">let</span> bestScore <span class="op">=</span> -Infinity;
+    <span class="kw">for</span> (<span class="kw">const</span> move <span class="kw">of</span> legalMoves) {
+      <span class="kw">const</span> newGame <span class="op">=</span> <span class="fn">applyMove</span>(game, move.<span class="prop">from</span>, move.<span class="prop">to</span>);
+      <span class="kw">const</span> score   <span class="op">=</span> <span class="fn">minimax</span>(newGame, depth <span class="op">-</span> <span class="num">1</span>, <span class="kw">false</span>);
+      bestScore <span class="op">=</span> Math.<span class="fn">max</span>(bestScore, score);
+    }
+    <span class="kw">return</span> bestScore;
+
+  } <span class="kw">else</span> {
+    <span class="cmt">// Black's turn — find the move that gives the LOWEST score</span>
+    <span class="kw">let</span> bestScore <span class="op">=</span> +Infinity;
+    <span class="kw">for</span> (<span class="kw">const</span> move <span class="kw">of</span> legalMoves) {
+      <span class="kw">const</span> newGame <span class="op">=</span> <span class="fn">applyMove</span>(game, move.<span class="prop">from</span>, move.<span class="prop">to</span>);
+      <span class="kw">const</span> score   <span class="op">=</span> <span class="fn">minimax</span>(newGame, depth <span class="op">-</span> <span class="num">1</span>, <span class="kw">true</span>);
+      bestScore <span class="op">=</span> Math.<span class="fn">min</span>(bestScore, score);
+    }
+    <span class="kw">return</span> bestScore;
+  }
+}
+
+<span class="cmt">// To pick the actual best move for white:</span>
+<span class="kw">function</span> <span class="fn">getBestMove</span>(game, depth) {
+  <span class="kw">let</span> bestMove  <span class="op">=</span> null;
+  <span class="kw">let</span> bestScore <span class="op">=</span> -Infinity;
+
+  <span class="kw">for</span> (<span class="kw">const</span> move <span class="kw">of</span> <span class="fn">getAllLegalMoves</span>(game)) {
+    <span class="kw">const</span> newGame <span class="op">=</span> <span class="fn">applyMove</span>(game, move.<span class="prop">from</span>, move.<span class="prop">to</span>);
+    <span class="kw">const</span> score   <span class="op">=</span> <span class="fn">minimax</span>(newGame, depth <span class="op">-</span> <span class="num">1</span>, <span class="kw">false</span>);
+    <span class="kw">if</span> (score <span class="op">></span> bestScore) {
+      bestScore <span class="op">=</span> score;
+      bestMove  <span class="op">=</span> move;
+    }
+  }
+  <span class="kw">return</span> bestMove;
+}</code></pre>
+      </div>
+
+
+      <!-- ─────────── SECTION 16 ─────────── -->
+      <div id="s16">
+        <h2>16. Alpha-Beta Pruning</h2>
+
+        <p>Alpha-beta prunes branches of the tree that cannot possibly affect the final result. It makes depth-6 search
+          feasible where plain minimax would need depth-4. Same result as minimax, dramatically less computation.</p>
+
+        <p><strong>Alpha</strong> = best score white has found so far (white won't accept anything worse)<br>
+          <strong>Beta</strong> = best score black has found so far (black won't accept anything worse)
+        </p>
+
+        <p>When alpha ≥ beta, we can stop — the current branch is irrelevant because the opponent already has a better
+          option elsewhere.</p>
+
+        <pre><code><span class="kw">function</span> <span class="fn">alphaBeta</span>(game, depth, alpha, beta, isMaximizing) {
+  <span class="kw">if</span> (depth <span class="op">===</span> <span class="num">0</span> <span class="op">||</span> game.<span class="prop">status</span> <span class="op">===</span> <span class="str">'finished'</span>) {
+    <span class="kw">return</span> <span class="fn">evaluate</span>(game);
+  }
+
+  <span class="kw">const</span> moves <span class="op">=</span> <span class="fn">getAllLegalMoves</span>(game);
+
+  <span class="kw">if</span> (isMaximizing) {
+    <span class="kw">let</span> best <span class="op">=</span> -Infinity;
+    <span class="kw">for</span> (<span class="kw">const</span> move <span class="kw">of</span> moves) {
+      <span class="kw">const</span> score <span class="op">=</span> <span class="fn">alphaBeta</span>(<span class="fn">applyMove</span>(game, move.<span class="prop">from</span>, move.<span class="prop">to</span>),
+                               depth <span class="op">-</span> <span class="num">1</span>, alpha, beta, <span class="kw">false</span>);
+      best  <span class="op">=</span> Math.<span class="fn">max</span>(best, score);
+      alpha <span class="op">=</span> Math.<span class="fn">max</span>(alpha, best);
+
+      <span class="kw">if</span> (beta <span class="op">&lt;=</span> alpha) <span class="kw">break</span>; <span class="cmt">// ← PRUNE: black already has better option</span>
+    }
+    <span class="kw">return</span> best;
+
+  } <span class="kw">else</span> {
+    <span class="kw">let</span> best <span class="op">=</span> +Infinity;
+    <span class="kw">for</span> (<span class="kw">const</span> move <span class="kw">of</span> moves) {
+      <span class="kw">const</span> score <span class="op">=</span> <span class="fn">alphaBeta</span>(<span class="fn">applyMove</span>(game, move.<span class="prop">from</span>, move.<span class="prop">to</span>),
+                               depth <span class="op">-</span> <span class="num">1</span>, alpha, beta, <span class="kw">true</span>);
+      best <span class="op">=</span> Math.<span class="fn">min</span>(best, score);
+      beta <span class="op">=</span> Math.<span class="fn">min</span>(beta, best);
+
+      <span class="kw">if</span> (beta <span class="op">&lt;=</span> alpha) <span class="kw">break</span>; <span class="cmt">// ← PRUNE: white already has better option</span>
+    }
+    <span class="kw">return</span> best;
+  }
+}
+
+<span class="cmt">// Call with alpha = -Infinity, beta = +Infinity initially</span>
+<span class="fn">alphaBeta</span>(game, <span class="num">6</span>, -Infinity, +Infinity, <span class="kw">true</span>);</code></pre>
+
+        <div class="callout tip">
+          <div class="callout-title">Speed Gain from Alpha-Beta</div>
+          In the best case, alpha-beta examines only √N nodes compared to minimax (N nodes). At depth 6 with branching
+          factor 30: minimax = 729M nodes, alpha-beta ≈ 27,000 nodes. That's a 27,000× speedup. In practice you get
+          roughly half of the best case — still an enormous improvement.
+        </div>
+      </div>
+
+
+      <!-- ─────────── SECTION 17 ─────────── -->
+      <div id="s17">
+        <h2>17. Evaluation Function</h2>
+
+        <p>The evaluation function scores a position from white's perspective. Positive = white is winning. Negative =
+          black is winning.</p>
+
+        <pre><code><span class="kw">const</span> PIECE_VALUES <span class="op">=</span> {
+  P: <span class="num">100</span>,   <span class="cmt">// pawn      (centipawns — common chess unit)</span>
+  N: <span class="num">320</span>,   <span class="cmt">// knight</span>
+  B: <span class="num">330</span>,   <span class="cmt">// bishop    (slightly more than knight)</span>
+  R: <span class="num">500</span>,   <span class="cmt">// rook</span>
+  Q: <span class="num">900</span>,   <span class="cmt">// queen</span>
+  K: <span class="num">20000</span>  <span class="cmt">// king (huge — losing king = game over)</span>
+};
+
+<span class="kw">function</span> <span class="fn">evaluate</span>(game) {
+  <span class="kw">if</span> (game.<span class="prop">status</span> <span class="op">===</span> <span class="str">'finished'</span>) {
+    <span class="kw">return</span> game.<span class="prop">winner</span> <span class="op">===</span> <span class="str">'white'</span> ? <span class="num">100000</span> : -<span class="num">100000</span>;
+  }
+
+  <span class="kw">let</span> score <span class="op">=</span> <span class="num">0</span>;
+
+  game.<span class="prop">board</span>.<span class="fn">forEach</span>((row, r) <span class="op">=></span> {
+    row.<span class="fn">forEach</span>((piece, c) <span class="op">=></span> {
+      <span class="kw">if</span> (!piece) <span class="kw">return</span>;
+
+      <span class="kw">const</span> color     <span class="op">=</span> piece[<span class="num">0</span>]; <span class="cmt">// 'w' or 'b'</span>
+      <span class="kw">const</span> type      <span class="op">=</span> piece[<span class="num">1</span>]; <span class="cmt">// 'P', 'N', 'B' etc.</span>
+      <span class="kw">const</span> baseValue <span class="op">=</span> PIECE_VALUES[type];
+
+      <span class="cmt">// Piece-square bonus (section 18)</span>
+      <span class="kw">const</span> psBonus <span class="op">=</span> <span class="fn">getPieceSquareBonus</span>(type, color, r, c);
+
+      <span class="kw">if</span> (color <span class="op">===</span> <span class="str">'w'</span>) score <span class="op">+=</span> baseValue <span class="op">+</span> psBonus;
+      <span class="kw">else</span>              score <span class="op">-=</span> baseValue <span class="op">+</span> psBonus;
+    });
+  });
+
+  <span class="kw">return</span> score;
+}</code></pre>
+      </div>
+
+
+      <!-- ─────────── SECTION 18 ─────────── -->
+      <div id="s18">
+        <h2>18. Piece-Square Tables</h2>
+
+        <p>Piece-square tables give a bonus or penalty based on <em>where</em> a piece sits on the board. A knight in
+          the center gets a bonus. A knight on the edge gets a penalty (Stockfish calls this "a knight on the rim is
+          dim").</p>
+
+        <pre><code><span class="cmt">// Pawn table (from white's perspective — higher = better square)</span>
+<span class="cmt">// Row 0 is black's back rank, row 7 is white's back rank</span>
+<span class="kw">const</span> PAWN_TABLE <span class="op">=</span> [
+  [  <span class="num">0</span>,   <span class="num">0</span>,   <span class="num">0</span>,   <span class="num">0</span>,   <span class="num">0</span>,   <span class="num">0</span>,   <span class="num">0</span>,   <span class="num">0</span>],
+  [ <span class="num">50</span>,  <span class="num">50</span>,  <span class="num">50</span>,  <span class="num">50</span>,  <span class="num">50</span>,  <span class="num">50</span>,  <span class="num">50</span>,  <span class="num">50</span>],  <span class="cmt">// row 1: near promotion</span>
+  [ <span class="num">10</span>,  <span class="num">10</span>,  <span class="num">20</span>,  <span class="num">30</span>,  <span class="num">30</span>,  <span class="num">20</span>,  <span class="num">10</span>,  <span class="num">10</span>],
+  [  <span class="num">5</span>,   <span class="num">5</span>,  <span class="num">10</span>,  <span class="num">25</span>,  <span class="num">25</span>,  <span class="num">10</span>,   <span class="num">5</span>,   <span class="num">5</span>],
+  [  <span class="num">0</span>,   <span class="num">0</span>,   <span class="num">0</span>,  <span class="num">20</span>,  <span class="num">20</span>,   <span class="num">0</span>,   <span class="num">0</span>,   <span class="num">0</span>],
+  [  <span class="num">5</span>,  -<span class="num">5</span>, -<span class="num">10</span>,   <span class="num">0</span>,   <span class="num">0</span>, -<span class="num">10</span>,  -<span class="num">5</span>,   <span class="num">5</span>],
+  [  <span class="num">5</span>,  <span class="num">10</span>,  <span class="num">10</span>, -<span class="num">20</span>, -<span class="num">20</span>,  <span class="num">10</span>,  <span class="num">10</span>,   <span class="num">5</span>],
+  [  <span class="num">0</span>,   <span class="num">0</span>,   <span class="num">0</span>,   <span class="num">0</span>,   <span class="num">0</span>,   <span class="num">0</span>,   <span class="num">0</span>,   <span class="num">0</span>],  <span class="cmt">// row 7: starting row</span>
+];
+
+<span class="kw">const</span> KNIGHT_TABLE <span class="op">=</span> [
+  [-<span class="num">50</span>, -<span class="num">40</span>, -<span class="num">30</span>, -<span class="num">30</span>, -<span class="num">30</span>, -<span class="num">30</span>, -<span class="num">40</span>, -<span class="num">50</span>],  <span class="cmt">// edge: terrible</span>
+  [-<span class="num">40</span>, -<span class="num">20</span>,   <span class="num">0</span>,   <span class="num">0</span>,   <span class="num">0</span>,   <span class="num">0</span>, -<span class="num">20</span>, -<span class="num">40</span>],
+  [-<span class="num">30</span>,   <span class="num">0</span>,  <span class="num">10</span>,  <span class="num">15</span>,  <span class="num">15</span>,  <span class="num">10</span>,   <span class="num">0</span>, -<span class="num">30</span>],
+  [-<span class="num">30</span>,   <span class="num">5</span>,  <span class="num">15</span>,  <span class="num">20</span>,  <span class="num">20</span>,  <span class="num">15</span>,   <span class="num">5</span>, -<span class="num">30</span>],  <span class="cmt">// center: great</span>
+  [-<span class="num">30</span>,   <span class="num">0</span>,  <span class="num">15</span>,  <span class="num">20</span>,  <span class="num">20</span>,  <span class="num">15</span>,   <span class="num">0</span>, -<span class="num">30</span>],
+  [-<span class="num">30</span>,   <span class="num">5</span>,  <span class="num">10</span>,  <span class="num">15</span>,  <span class="num">15</span>,  <span class="num">10</span>,   <span class="num">5</span>, -<span class="num">30</span>],
+  [-<span class="num">40</span>, -<span class="num">20</span>,   <span class="num">0</span>,   <span class="num">5</span>,   <span class="num">5</span>,   <span class="num">0</span>, -<span class="num">20</span>, -<span class="num">40</span>],
+  [-<span class="num">50</span>, -<span class="num">40</span>, -<span class="num">30</span>, -<span class="num">30</span>, -<span class="num">30</span>, -<span class="num">30</span>, -<span class="num">40</span>, -<span class="num">50</span>],
+];
+
+<span class="kw">const</span> TABLES <span class="op">=</span> { P: PAWN_TABLE, N: KNIGHT_TABLE <span class="cmt">/* add B, R, Q, K */</span> };
+
+<span class="kw">function</span> <span class="fn">getPieceSquareBonus</span>(type, color, row, col) {
+  <span class="kw">const</span> table <span class="op">=</span> TABLES[type];
+  <span class="kw">if</span> (!table) <span class="kw">return</span> <span class="num">0</span>;
+  <span class="cmt">// Black pieces need the table flipped vertically</span>
+  <span class="kw">const</span> r <span class="op">=</span> color <span class="op">===</span> <span class="str">'w'</span> ? row : <span class="num">7</span> <span class="op">-</span> row;
+  <span class="kw">return</span> table[r][col];
+}</code></pre>
+      </div>
+
+
+      <!-- ─────────── SECTION 19 ─────────── -->
+      <div id="s19">
+        <h2>19. Move Ordering</h2>
+
+        <p>Alpha-beta pruning is most effective when good moves are searched first. If we try the best move first, we'll
+          prune the most branches. This is called move ordering.</p>
+
+        <pre><code><span class="kw">function</span> <span class="fn">orderMoves</span>(game, moves) {
+  <span class="kw">return</span> moves.<span class="fn">sort</span>((a, b) <span class="op">=></span> <span class="fn">scoreMoveForOrdering</span>(game, b) <span class="op">-</span> <span class="fn">scoreMoveForOrdering</span>(game, a));
+}
+
+<span class="kw">function</span> <span class="fn">scoreMoveForOrdering</span>(game, move) {
+  <span class="kw">let</span> score <span class="op">=</span> <span class="num">0</span>;
+  <span class="kw">const</span> dest <span class="op">=</span> game.<span class="prop">board</span>[move.<span class="prop">to</span>[<span class="num">0</span>]][move.<span class="prop">to</span>[<span class="num">1</span>]];
+
+  <span class="cmt">// Captures are usually worth looking at first</span>
+  <span class="kw">if</span> (dest) {
+    <span class="kw">const</span> capturedValue <span class="op">=</span> PIECE_VALUES[dest[<span class="num">1</span>]];
+    <span class="kw">const</span> attackerValue <span class="op">=</span> PIECE_VALUES[game.<span class="prop">board</span>[move.<span class="prop">from</span>[<span class="num">0</span>]][move.<span class="prop">from</span>[<span class="num">1</span>]][<span class="num">1</span>]];
+    score <span class="op">+=</span> <span class="num">10</span> <span class="op">*</span> capturedValue <span class="op">-</span> attackerValue; <span class="cmt">// MVV-LVA: most valuable victim, least valuable attacker</span>
+  }
+
+  <span class="cmt">// Promotions are great</span>
+  <span class="kw">if</span> (move.<span class="prop">promotion</span>) score <span class="op">+=</span> <span class="num">900</span>;
+
+  <span class="kw">return</span> score;
+}</code></pre>
+      </div>
+
+
+      <!-- ─────────── SECTION 20 ─────────── -->
+      <div id="s20">
+        <h2>20. Iterative Deepening</h2>
+
+        <p>Instead of searching to a fixed depth, iterative deepening searches to depth 1, then 2, then 3, and so on
+          until time runs out. This sounds wasteful but is extremely effective because earlier shallow results are used
+          to order moves at deeper levels.</p>
+
+        <pre><code><span class="kw">function</span> <span class="fn">iterativeDeepeningSearch</span>(game, timeLimitMs) {
+  <span class="kw">const</span> startTime <span class="op">=</span> Date.<span class="fn">now</span>();
+  <span class="kw">let</span> bestMove  <span class="op">=</span> null;
+  <span class="kw">let</span> depth     <span class="op">=</span> <span class="num">1</span>;
+
+  <span class="kw">while</span> (Date.<span class="fn">now</span>() <span class="op">-</span> startTime <span class="op">&lt;</span> timeLimitMs) {
+    <span class="kw">const</span> result <span class="op">=</span> <span class="fn">getBestMoveAtDepth</span>(game, depth);
+    bestMove <span class="op">=</span> result.<span class="prop">move</span>;
+    depth<span class="op">++</span>;
+
+    <span class="kw">if</span> (Math.<span class="fn">abs</span>(result.<span class="prop">score</span>) <span class="op">></span> <span class="num">50000</span>) <span class="kw">break</span>; <span class="cmt">// forced checkmate found</span>
+  }
+
+  console.<span class="fn">log</span>(<span class="str">`Searched to depth ${depth-1}`</span>);
+  <span class="kw">return</span> bestMove;
+}</code></pre>
+      </div>
+
+
+      <!-- ════════════════════ PHASE 2 ════════════════════ -->
+
+      <div id="s21">
+        <div class="phase-header p2">
+          <div class="phase-num">2</div>
+          <div>
+            <div class="phase-title">Phase 2 — Neural Network Evaluation</div>
+            <div class="phase-sub">Replace hand-crafted eval with a trained neural network</div>
+          </div>
+        </div>
+
+        <div class="chapter-tag">Chapter 4 · Neural Eval</div>
+        <h2>21. Network Architecture</h2>
+
+        <p>For Phase 2, we keep minimax + alpha-beta but replace the <code>evaluate()</code> function with a neural
+          network. The network takes the 768-number board tensor and outputs a score between −1 and +1.</p>
+
+        <pre><code><span class="kw">function</span> <span class="fn">buildValueNetwork</span>() {
+  <span class="kw">const</span> model <span class="op">=</span> tf.<span class="fn">sequential</span>();
+
+  <span class="cmt">// Input: flatten the 8×8×12 tensor to 768 numbers</span>
+  model.<span class="fn">add</span>(tf.layers.<span class="fn">flatten</span>({ inputShape: [<span class="num">8</span>, <span class="num">8</span>, <span class="num">12</span>] }));
+
+  <span class="cmt">// Hidden layers — each learns increasingly abstract patterns</span>
+  model.<span class="fn">add</span>(tf.layers.<span class="fn">dense</span>({ units: <span class="num">256</span>, activation: <span class="str">'relu'</span> }));
+  model.<span class="fn">add</span>(tf.layers.<span class="fn">dropout</span>({ rate: <span class="num">0.3</span> }));
+
+  model.<span class="fn">add</span>(tf.layers.<span class="fn">dense</span>({ units: <span class="num">128</span>, activation: <span class="str">'relu'</span> }));
+  model.<span class="fn">add</span>(tf.layers.<span class="fn">dropout</span>({ rate: <span class="num">0.2</span> }));
+
+  model.<span class="fn">add</span>(tf.layers.<span class="fn">dense</span>({ units: <span class="num">64</span>,  activation: <span class="str">'relu'</span> }));
+
+  <span class="cmt">// Output: single score, tanh gives -1 to +1</span>
+  model.<span class="fn">add</span>(tf.layers.<span class="fn">dense</span>({ units: <span class="num">1</span>, activation: <span class="str">'tanh'</span> }));
+
+  model.<span class="fn">compile</span>({
+    optimizer: tf.train.<span class="fn">adam</span>(<span class="num">0.001</span>),
+    loss: <span class="str">'meanSquaredError'</span>
+  });
+
+  <span class="kw">return</span> model;
+}
+
+<span class="cmt">// Network summary:</span>
+<span class="cmt">// Input:   768  parameters</span>
+<span class="cmt">// Layer 1: 256  neurons  →  196,608 weights + 256 biases</span>
+<span class="cmt">// Layer 2: 128  neurons  →   32,768 weights + 128 biases</span>
+<span class="cmt">// Layer 3:  64  neurons  →    8,192 weights +  64 biases</span>
+<span class="cmt">// Output:    1  neuron   →       64 weights +   1 bias</span>
+<span class="cmt">// Total:   ~238,000 trainable parameters</span></code></pre>
+      </div>
+
+
+      <!-- ─────────── SECTION 22 ─────────── -->
+      <div id="s22">
+        <h2>22. Training Data (PGN)</h2>
+
+        <p>PGN (Portable Game Notation) is the standard format for chess games. Lichess publishes their entire game
+          database — billions of games — for free download.</p>
+
+        <div class="diagram">
+          <pre>
+
+      <span class="hi">A PGN file looks like this:</span>
+      
+      [Event "Rated Blitz game"]
+      [White "PlayerA"]
+      [Black "PlayerB"]
+      [Result "1-0"]
+      
+      1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 ...  1-0
+      
+      <span class="hi">Results are always one of:</span>
+      "1-0"   → white won
+      "0-1"   → black won
+      "1/2-1/2" → draw
+    </pre>
+        </div>
+
+        <h3>Converting PGN to training data</h3>
+        <pre><code><span class="cmt">// For each game in the PGN database:</span>
+<span class="cmt">//   1. Replay the game move by move to get every position</span>
+<span class="cmt">//   2. Label each position with the game result</span>
+<span class="cmt">//   3. Convert position to tensor, store (tensor, label) pair</span>
+
+<span class="kw">function</span> <span class="fn">pgnToTrainingData</span>(pgnGame) {
+  <span class="kw">const</span> result <span class="op">=</span> pgnGame.<span class="prop">result</span>; <span class="cmt">// '1-0', '0-1', '1/2-1/2'</span>
+  <span class="kw">const</span> label  <span class="op">=</span> result <span class="op">===</span> <span class="str">'1-0'</span> ? <span class="num">1.0</span>
+               : result <span class="op">===</span> <span class="str">'0-1'</span> ? -<span class="num">1.0</span>
+               : <span class="num">0.0</span>; <span class="cmt">// draw</span>
+
+  <span class="kw">const</span> samples <span class="op">=</span> [];
+  <span class="kw">let</span>   game    <span class="op">=</span> <span class="fn">createGame</span>();
+
+  <span class="kw">for</span> (<span class="kw">const</span> move <span class="kw">of</span> pgnGame.<span class="prop">moves</span>) {
+    <span class="kw">const</span> tensor <span class="op">=</span> <span class="fn">boardToTensor</span>(game.<span class="prop">board</span>);
+    samples.<span class="fn">push</span>({ tensor, label });
+    game <span class="op">=</span> <span class="fn">applyMove</span>(game, move.<span class="prop">from</span>, move.<span class="prop">to</span>);
+  }
+
+  <span class="kw">return</span> samples;
+}
+
+<span class="cmt">// Reality check on labeling:</span>
+<span class="cmt">// The label (+1/-1) is the FINAL result, not the current advantage.</span>
+<span class="cmt">// A position where black is losing but white eventually blundered</span>
+<span class="cmt">// and lost gets labeled -1. This introduces noise but the network</span>
+<span class="cmt">// averages it out across millions of games.</span></code></pre>
+
+        <div class="callout warn">
+          <div class="callout-title">Data Quality Tip</div>
+          Filter out games with very low player ratings (&lt;1500 Elo). Low-rated games have many blunders, making
+          positions misleadingly labeled. Use games from 2000+ Elo players for cleaner training signal. Lichess lets you
+          filter by rating when downloading.
+        </div>
+      </div>
+
+
+      <!-- ─────────── SECTION 23 ─────────── -->
+      <div id="s23">
+        <h2>23. Training Loop</h2>
+
+        <pre><code><span class="kw">async function</span> <span class="fn">trainValueNetwork</span>(model, trainingData) {
+  <span class="cmt">// Convert array of {tensor, label} to batched tensors</span>
+  <span class="kw">const</span> xs <span class="op">=</span> tf.<span class="fn">concat</span>(trainingData.<span class="fn">map</span>(d <span class="op">=></span> d.<span class="prop">tensor</span>)); <span class="cmt">// shape [N, 8, 8, 12]</span>
+  <span class="kw">const</span> ys <span class="op">=</span> tf.<span class="fn">tensor</span>(trainingData.<span class="fn">map</span>(d <span class="op">=></span> d.<span class="prop">label</span>));    <span class="cmt">// shape [N, 1]</span>
+
+  <span class="kw">const</span> history <span class="op">=</span> <span class="kw">await</span> model.<span class="fn">fit</span>(xs, ys, {
+    epochs:          <span class="num">20</span>,
+    batchSize:       <span class="num">512</span>,
+    validationSplit: <span class="num">0.1</span>,  <span class="cmt">// hold out 10% for validation</span>
+    shuffle:         <span class="kw">true</span>,
+    callbacks: {
+      <span class="fn">onEpochEnd</span>(epoch, logs) {
+        console.<span class="fn">log</span>(<span class="str">`Epoch ${epoch}: loss=${logs.loss.toFixed(4)}, val_loss=${logs.val_loss.toFixed(4)}`</span>);
+        <span class="cmt">// If val_loss stops improving, training is done (or overfitting)</span>
+      }
+    }
+  });
+
+  <span class="cmt">// Save the trained model to disk</span>
+  <span class="kw">await</span> model.<span class="fn">save</span>(<span class="str">'file://./chess-value-model'</span>);
+
+  <span class="cmt">// Always clean up tensors to avoid memory leaks in TF.js</span>
+  xs.<span class="fn">dispose</span>();
+  ys.<span class="fn">dispose</span>();
+
+  <span class="kw">return</span> history;
+}
+
+<span class="cmt">// Loading a saved model later:</span>
+<span class="kw">const</span> model <span class="op">=</span> <span class="kw">await</span> tf.<span class="fn">loadLayersModel</span>(<span class="str">'file://./chess-value-model/model.json'</span>);</code></pre>
+
+        <h3>Reading the training output</h3>
+        <table>
+          <tr>
+            <th>Log line</th>
+            <th>What it means</th>
+          </tr>
+          <tr>
+            <td><code>loss=0.42, val_loss=0.43</code></td>
+            <td>Good — training and validation close together, no overfitting</td>
+          </tr>
+          <tr>
+            <td><code>loss=0.15, val_loss=0.44</code></td>
+            <td>Overfitting — network memorizing, not generalizing. Add dropout.</td>
+          </tr>
+          <tr>
+            <td><code>loss=0.48, val_loss=0.49</code></td>
+            <td>Underfitting — network too small, or learning rate too low</td>
+          </tr>
+          <tr>
+            <td><code>loss=NaN</code></td>
+            <td>Learning rate too high, gradients exploded. Reduce by 10×.</td>
+          </tr>
+        </table>
+      </div>
+
+
+      <!-- ─────────── SECTION 24 ─────────── -->
+      <div id="s24">
+        <h2>24. TensorFlow.js — Full Setup</h2>
+
+        <pre><code><span class="cmt">// Install:</span>
+<span class="cmt">// npm install @tensorflow/tfjs-node</span>
+
+<span class="kw">const</span> tf <span class="op">=</span> require(<span class="str">'@tensorflow/tfjs-node'</span>); <span class="cmt">// Node.js with native bindings (faster)</span>
+<span class="cmt">// OR in browser: &lt;script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"&gt;&lt;/script&gt;</span>
+
+<span class="cmt">// ── Memory Management (critical in TF.js) ─────────────────</span>
+<span class="cmt">// TensorFlow.js does NOT garbage collect tensors automatically.</span>
+<span class="cmt">// Always dispose tensors you no longer need, or use tf.tidy().</span>
+
+<span class="cmt">// BAD — memory leak</span>
+<span class="kw">function</span> <span class="fn">evaluatePosition</span>(board) {
+  <span class="kw">const</span> input  <span class="op">=</span> <span class="fn">boardToTensor</span>(board);
+  <span class="kw">const</span> output <span class="op">=</span> model.<span class="fn">predict</span>(input);
+  <span class="kw">return</span> output.<span class="fn">dataSync</span>()[<span class="num">0</span>]; <span class="cmt">// input and output tensors never freed!</span>
+}
+
+<span class="cmt">// GOOD — use tf.tidy() to auto-dispose intermediate tensors</span>
+<span class="kw">function</span> <span class="fn">evaluatePosition</span>(board) {
+  <span class="kw">return</span> tf.<span class="fn">tidy</span>(() <span class="op">=></span> {
+    <span class="kw">const</span> input  <span class="op">=</span> <span class="fn">boardToTensor</span>(board);
+    <span class="kw">const</span> output <span class="op">=</span> model.<span class="fn">predict</span>(input);
+    <span class="kw">return</span> output.<span class="fn">dataSync</span>()[<span class="num">0</span>]; <span class="cmt">// tensors cleaned up when tidy() exits</span>
+  });
+}
+
+<span class="cmt">// ── Batch Prediction (much faster than one at a time) ─────</span>
+<span class="cmt">// During minimax you evaluate many positions. Batch them!</span>
+<span class="kw">function</span> <span class="fn">evaluateBatch</span>(boards) {
+  <span class="kw">return</span> tf.<span class="fn">tidy</span>(() <span class="op">=></span> {
+    <span class="kw">const</span> tensors <span class="op">=</span> boards.<span class="fn">map</span>(<span class="fn">boardToTensor</span>);
+    <span class="kw">const</span> batch   <span class="op">=</span> tf.<span class="fn">concat</span>(tensors);       <span class="cmt">// shape [N, 8, 8, 12]</span>
+    <span class="kw">const</span> scores  <span class="op">=</span> model.<span class="fn">predict</span>(batch);     <span class="cmt">// shape [N, 1]</span>
+    <span class="kw">return</span> Array.<span class="fn">from</span>(scores.<span class="fn">dataSync</span>());    <span class="cmt">// regular JS array</span>
+  });
+}</code></pre>
+      </div>
+
+
+      <!-- ─────────── SECTION 25 ─────────── -->
+      <div id="s25">
+        <h2>25. Plugging the Network into Minimax</h2>
+
+        <pre><code><span class="cmt">// Just replace the evaluate() call with a neural network call</span>
+<span class="kw">function</span> <span class="fn">alphaBetaNeural</span>(game, depth, alpha, beta, isMaximizing) {
+  <span class="kw">if</span> (depth <span class="op">===</span> <span class="num">0</span> <span class="op">||</span> game.<span class="prop">status</span> <span class="op">===</span> <span class="str">'finished'</span>) {
+    <span class="cmt">// Neural evaluation instead of hand-crafted rules</span>
+    <span class="kw">return</span> <span class="fn">evaluatePosition</span>(game.<span class="prop">board</span>) <span class="op">*</span> <span class="num">10000</span>; <span class="cmt">// scale -1..+1 → -10000..+10000</span>
+  }
+  <span class="cmt">// ... rest is identical to the alpha-beta code in section 16</span>
+}
+
+<span class="cmt">// Important: neural eval at depth 0 means it only evaluates LEAF nodes.</span>
+<span class="cmt">// The minimax search still handles the look-ahead.</span>
+<span class="cmt">// This combination is much stronger than either alone.</span></code></pre>
+
+        <div class="callout tip">
+          <div class="callout-title">Expect a Big Jump in Strength</div>
+          Swapping the hand-crafted evaluator for even a mediocre neural network typically gives a large improvement,
+          because the network can detect positional patterns (king safety, pawn structure, piece coordination) that are
+          extremely hard to encode as rules.
+        </div>
+      </div>
+
+
+      <!-- ════════════════════ PHASE 3 ════════════════════ -->
+
+      <div id="s26">
+        <div class="phase-header p3">
+          <div class="phase-num">3</div>
+          <div>
+            <div class="phase-title">Phase 3 — AlphaZero Style</div>
+            <div class="phase-sub">MCTS + dual-headed network + self-play reinforcement learning</div>
+          </div>
+        </div>
+
+
+        <div class="chapter-tag">Chapter 5 · MCTS</div>
+        <pre>
+
+    <h2>26. Monte Carlo Tree Search</h2>
+    
+    <p>In Phase 3, we replace alpha-beta with MCTS. Instead of exhaustively searching to a fixed depth, MCTS <em>samples</em> promising paths through the game tree, guided by the neural network.</p>
+    
+    <p>MCTS has four phases that repeat on every iteration:</p>
+    
+    <div class="diagram">
+      <span class="hi">Phase 1: SELECT</span>
+      Starting from root, follow the most promising child repeatedly
+      using UCB1/PUCT formula to balance exploration vs exploitation
+      Stop when you reach an unvisited node
+      
+      <span class="hi">Phase 2: EXPAND</span>
+      Add the unvisited node to the tree
+      Run neural network on it → get (value, policy probabilities)
+      
+      <span class="hi">Phase 3: SIMULATE (in AlphaZero: just use the value from the network)</span>
+      Classic MCTS played random moves to the end (rollout)
+      AlphaZero skips this — the value head replaces it entirely
+      
+      <span class="hi">Phase 4: BACKPROPAGATE</span>
+      Walk back up to root, updating visit counts and win scores
+      Each ancestor node gets updated with what the child learned
+      
+      Repeat 800 times → pick the move with the most visits
+    </pre>
+      </div>
+
+      <pre><code><span class="kw">class</span> <span class="cl">MCTSNode</span> {
+  <span class="fn">constructor</span>(game, parent <span class="op">=</span> null, move <span class="op">=</span> null) {
+    <span class="kw">this</span>.<span class="prop">game</span>     <span class="op">=</span> game;    <span class="cmt">// game state at this node</span>
+    <span class="kw">this</span>.<span class="prop">parent</span>   <span class="op">=</span> parent;  <span class="cmt">// parent node (null for root)</span>
+    <span class="kw">this</span>.<span class="prop">move</span>     <span class="op">=</span> move;    <span class="cmt">// move that led to this state</span>
+    <span class="kw">this</span>.<span class="prop">children</span> <span class="op">=</span> [];
+
+    <span class="kw">this</span>.<span class="prop">visits</span>   <span class="op">=</span> <span class="num">0</span>;   <span class="cmt">// how many times we've visited this node</span>
+    <span class="kw">this</span>.<span class="prop">value</span>    <span class="op">=</span> <span class="num">0</span>;   <span class="cmt">// total value accumulated (sum of backpropagated scores)</span>
+    <span class="kw">this</span>.<span class="prop">prior</span>    <span class="op">=</span> <span class="num">0</span>;   <span class="cmt">// prior probability from policy head</span>
+  }
+
+  <span class="fn">isLeaf</span>()     { <span class="kw">return this</span>.<span class="prop">children</span>.<span class="prop">length</span> <span class="op">===</span> <span class="num">0</span>; }
+  <span class="fn">meanValue</span>() { <span class="kw">return this</span>.<span class="prop">visits</span> <span class="op">===</span> <span class="num">0</span> ? <span class="num">0</span> : <span class="kw">this</span>.<span class="prop">value</span> <span class="op">/</span> <span class="kw">this</span>.<span class="prop">visits</span>; }
+}
+
+<span class="kw">async function</span> <span class="fn">mcts</span>(rootGame, network, numSimulations <span class="op">=</span> <span class="num">800</span>) {
+  <span class="kw">const</span> root <span class="op">=</span> <span class="kw">new</span> <span class="cl">MCTSNode</span>(rootGame);
+
+  <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="num">0</span>; i <span class="op">&lt;</span> numSimulations; i<span class="op">++</span>) {
+    <span class="cmt">// 1. SELECT: walk tree to a leaf</span>
+    <span class="kw">let</span> node <span class="op">=</span> root;
+    <span class="kw">while</span> (!node.<span class="fn">isLeaf</span>()) {
+      node <span class="op">=</span> <span class="fn">selectChild</span>(node);
+    }
+
+    <span class="cmt">// 2. EXPAND + EVALUATE with neural network</span>
+    <span class="kw">const</span> { value, policy } <span class="op">=</span> <span class="kw">await</span> <span class="fn">networkPredict</span>(network, node.<span class="prop">game</span>);
+
+    <span class="kw">const</span> legalMoves <span class="op">=</span> <span class="fn">getAllLegalMoves</span>(node.<span class="prop">game</span>);
+    <span class="kw">for</span> (<span class="kw">const</span> move <span class="kw">of</span> legalMoves) {
+      <span class="kw">const</span> childGame <span class="op">=</span> <span class="fn">applyMove</span>(node.<span class="prop">game</span>, move.<span class="prop">from</span>, move.<span class="prop">to</span>);
+      <span class="kw">const</span> child     <span class="op">=</span> <span class="kw">new</span> <span class="cl">MCTSNode</span>(childGame, node, move);
+      child.<span class="prop">prior</span>    <span class="op">=</span> policy[<span class="fn">moveToIndex</span>(move.<span class="prop">from</span>, move.<span class="prop">to</span>)]; <span class="cmt">// from policy head</span>
+      node.<span class="prop">children</span>.<span class="fn">push</span>(child);
+    }
+
+    <span class="cmt">// 3. BACKPROPAGATE: update all ancestors</span>
+    <span class="kw">let</span> current <span class="op">=</span> node;
+    <span class="kw">while</span> (current !== null) {
+      current.<span class="prop">visits</span><span class="op">++</span>;
+      current.<span class="prop">value</span> <span class="op">+=</span> value;
+      current <span class="op">=</span> current.<span class="prop">parent</span>;
+    }
+  }
+
+  <span class="cmt">// 4. Pick the most visited child (most confident choice)</span>
+  <span class="kw">return</span> root.<span class="prop">children</span>.<span class="fn">reduce</span>((best, c) <span class="op">=></span> c.<span class="prop">visits</span> <span class="op">></span> best.<span class="prop">visits</span> ? c : best);
+}</code></pre>
+  </div>
+
+
+  <!-- ─────────── SECTION 27 ─────────── -->
+  <div id="s27">
+    <h2>27. UCB1 &amp; PUCT</h2>
+
+    <p>The SELECT phase needs a formula to balance exploration (visiting unvisited nodes) vs exploitation (going to
+      nodes with high win rates). This is the exploration-exploitation tradeoff.</p>
+
+    <h3>UCB1 (Upper Confidence Bound)</h3>
+    <div class="math-block">
+      UCB1(node) = Q(node) + C × √( ln(N_parent) / N_node )
+
+      Q(node) = mean value (exploitation term)
+      N_parent = parent visit count
+      N_node = this node's visit count
+      C = exploration constant (~1.4)
+
+      Nodes with few visits get a high exploration bonus (√ of a big ratio)
+      Nodes with high win rate get a high exploitation score (Q)
+    </div>
+
+    <h3>PUCT (AlphaZero's version)</h3>
+    <div class="math-block">
+      PUCT(node) = Q(node) + C_puct × P(node) × √N_parent / (1 + N_node)
+
+      P(node) = prior probability from the POLICY HEAD (this is the key difference)
+
+      The policy head's prior guides exploration toward moves the network
+      thinks are promising, before any simulation data is collected
+    </div>
+
+    <pre><code><span class="kw">function</span> <span class="fn">selectChild</span>(node) {
+  <span class="kw">const</span> C_PUCT <span class="op">=</span> <span class="num">1.5</span>;
+  <span class="kw">const</span> sqrtN  <span class="op">=</span> Math.<span class="fn">sqrt</span>(node.<span class="prop">visits</span>);
+
+  <span class="kw">let</span> bestChild <span class="op">=</span> null;
+  <span class="kw">let</span> bestScore <span class="op">=</span> -Infinity;
+
+  <span class="kw">for</span> (<span class="kw">const</span> child <span class="kw">of</span> node.<span class="prop">children</span>) {
+    <span class="kw">const</span> q     <span class="op">=</span> child.<span class="fn">meanValue</span>(); <span class="cmt">// exploitation</span>
+    <span class="kw">const</span> u     <span class="op">=</span> C_PUCT <span class="op">*</span> child.<span class="prop">prior</span> <span class="op">*</span> sqrtN <span class="op">/</span> (<span class="num">1</span> <span class="op">+</span> child.<span class="prop">visits</span>); <span class="cmt">// exploration</span>
+    <span class="kw">const</span> score <span class="op">=</span> q <span class="op">+</span> u;
+
+    <span class="kw">if</span> (score <span class="op">></span> bestScore) {
+      bestScore <span class="op">=</span> score;
+      bestChild <span class="op">=</span> child;
+    }
+  }
+
+  <span class="kw">return</span> bestChild;
+}</code></pre>
+  </div>
+
+
+  <!-- ─────────── SECTION 28 ─────────── -->
+  <div id="s28">
+    <h2>28. Policy + Value Heads</h2>
+
+    <p>The AlphaZero network has two outputs (heads) from a shared body. Both are computed in one forward pass.</p>
+
+    <pre><code><span class="kw">function</span> <span class="fn">buildAlphaZeroNetwork</span>() {
+  <span class="cmt">// Shared input and body</span>
+  <span class="kw">const</span> input  <span class="op">=</span> tf.<span class="fn">input</span>({ shape: [<span class="num">8</span>, <span class="num">8</span>, <span class="num">12</span>] });
+  <span class="kw">const</span> flat   <span class="op">=</span> tf.layers.<span class="fn">flatten</span>().<span class="fn">apply</span>(input);
+  <span class="kw">const</span> dense1 <span class="op">=</span> tf.layers.<span class="fn">dense</span>({ units: <span class="num">512</span>, activation: <span class="str">'relu'</span> }).<span class="fn">apply</span>(flat);
+  <span class="kw">const</span> dense2 <span class="op">=</span> tf.layers.<span class="fn">dense</span>({ units: <span class="num">256</span>, activation: <span class="str">'relu'</span> }).<span class="fn">apply</span>(dense1);
+
+  <span class="cmt">// ── Value head: who is winning? ────────────────────────────</span>
+  <span class="kw">const</span> vh1        <span class="op">=</span> tf.layers.<span class="fn">dense</span>({ units: <span class="num">64</span>,  activation: <span class="str">'relu'</span> }).<span class="fn">apply</span>(dense2);
+  <span class="kw">const</span> valueHead  <span class="op">=</span> tf.layers.<span class="fn">dense</span>({ units: <span class="num">1</span>,   activation: <span class="str">'tanh'</span>, name: <span class="str">'value'</span> }).<span class="fn">apply</span>(vh1);
+  <span class="cmt">// Output: single number -1 to +1</span>
+
+  <span class="cmt">// ── Policy head: which move is best? ───────────────────────</span>
+  <span class="kw">const</span> ph1        <span class="op">=</span> tf.layers.<span class="fn">dense</span>({ units: <span class="num">256</span>, activation: <span class="str">'relu'</span> }).<span class="fn">apply</span>(dense2);
+  <span class="kw">const</span> policyHead <span class="op">=</span> tf.layers.<span class="fn">dense</span>({ units: <span class="num">4096</span>, activation: <span class="str">'softmax'</span>, name: <span class="str">'policy'</span> }).<span class="fn">apply</span>(ph1);
+  <span class="cmt">// Output: 4096 probabilities (one per possible from-to square combination)</span>
+
+  <span class="kw">const</span> model <span class="op">=</span> tf.<span class="fn">model</span>({
+    inputs:  input,
+    outputs: [valueHead, policyHead]
+  });
+
+  model.<span class="fn">compile</span>({
+    optimizer: tf.train.<span class="fn">adam</span>(<span class="num">0.001</span>),
+    loss: {
+      value:  <span class="str">'meanSquaredError'</span>,       <span class="cmt">// predict who wins</span>
+      policy: <span class="str">'categoricalCrossentropy'</span>  <span class="cmt">// predict which move</span>
+    },
+    lossWeights: { value: <span class="num">1.0</span>, policy: <span class="num">1.0</span> }
+  });
+
+  <span class="kw">return</span> model;
+}
+
+<span class="cmt">// Inference: get both outputs in one call</span>
+<span class="kw">function</span> <span class="fn">networkPredict</span>(model, game) {
+  <span class="kw">return</span> tf.<span class="fn">tidy</span>(() <span class="op">=></span> {
+    <span class="kw">const</span> input            <span class="op">=</span> <span class="fn">boardToTensor</span>(game.<span class="prop">board</span>);
+    <span class="kw">const</span> [valueT, policyT] <span class="op">=</span> model.<span class="fn">predict</span>(input);
+    <span class="kw">return</span> {
+      value:  valueT.<span class="fn">dataSync</span>()[<span class="num">0</span>],   <span class="cmt">// -1 to +1</span>
+      policy: Array.<span class="fn">from</span>(policyT.<span class="fn">dataSync</span>()) <span class="cmt">// 4096 probabilities</span>
+    };
+  });
+}</code></pre>
+  </div>
+
+
+  <!-- ─────────── SECTION 29 ─────────── -->
+  <div id="s29">
+    <h2>29. Self-Play Loop</h2>
+
+    <p>This is the engine of learning. The bot plays against itself, and the games become training data that improve the
+      next version of the network.</p>
+
+    <pre><code><span class="kw">async function</span> <span class="fn">selfPlayGame</span>(network) {
+  <span class="kw">let</span> game    <span class="op">=</span> <span class="fn">createGame</span>();
+  <span class="kw">const</span> history <span class="op">=</span> []; <span class="cmt">// [ { boardTensor, moveProbs, turnColor }, ... ]</span>
+
+  <span class="kw">while</span> (game.<span class="prop">status</span> <span class="op">===</span> <span class="str">'playing'</span>) {
+    <span class="cmt">// Run MCTS to get move probabilities</span>
+    <span class="kw">const</span> root <span class="op">=</span> <span class="kw">await</span> <span class="fn">runMCTS</span>(game, network, <span class="num">200</span>); <span class="cmt">// 200 simulations per move</span>
+
+    <span class="cmt">// Convert visit counts to probabilities</span>
+    <span class="kw">const</span> totalVisits <span class="op">=</span> root.<span class="prop">children</span>.<span class="fn">reduce</span>((s, c) <span class="op">=></span> s <span class="op">+</span> c.<span class="prop">visits</span>, <span class="num">0</span>);
+    <span class="kw">const</span> moveProbs   <span class="op">=</span> <span class="kw">new</span> Float32Array(<span class="num">4096</span>); <span class="cmt">// probability for each move</span>
+    root.<span class="prop">children</span>.<span class="fn">forEach</span>(child <span class="op">=></span> {
+      <span class="kw">const</span> idx         <span class="op">=</span> <span class="fn">moveToIndex</span>(child.<span class="prop">move</span>.<span class="prop">from</span>, child.<span class="prop">move</span>.<span class="prop">to</span>);
+      moveProbs[idx]    <span class="op">=</span> child.<span class="prop">visits</span> <span class="op">/</span> totalVisits;
+    });
+
+    <span class="cmt">// Record this position for training</span>
+    history.<span class="fn">push</span>({
+      boardTensor: <span class="fn">boardToTensor</span>(game.<span class="prop">board</span>),
+      moveProbs,
+      color: game.<span class="prop">turn</span>
+    });
+
+    <span class="cmt">// Pick move — use temperature to add exploration in early game</span>
+    <span class="kw">const</span> chosenMove <span class="op">=</span> <span class="fn">sampleMove</span>(root, history.<span class="prop">length</span> <span class="op">&lt;</span> <span class="num">30</span>);
+    game <span class="op">=</span> <span class="fn">applyMove</span>(game, chosenMove.<span class="prop">from</span>, chosenMove.<span class="prop">to</span>);
+
+    <span class="cmt">// Safety valve — max game length</span>
+    <span class="kw">if</span> (history.<span class="prop">length</span> <span class="op">></span> <span class="num">200</span>) { game.<span class="prop">status</span> <span class="op">=</span> <span class="str">'finished'</span>; game.<span class="prop">winner</span> <span class="op">=</span> <span class="str">'draw'</span>; }
+  }
+
+  <span class="cmt">// Label every position with the game's final result</span>
+  <span class="kw">const</span> finalValue <span class="op">=</span> game.<span class="prop">winner</span> <span class="op">===</span> <span class="str">'white'</span> ? <span class="num">1</span>
+                   : game.<span class="prop">winner</span> <span class="op">===</span> <span class="str">'black'</span> ? -<span class="num">1</span>
+                   : <span class="num">0</span>;
+
+  <span class="kw">return</span> history.<span class="fn">map</span>(h <span class="op">=></span> ({
+    ...h,
+    value: h.<span class="prop">color</span> <span class="op">===</span> <span class="str">'white'</span> ? finalValue : -finalValue
+  }));
+}
+
+<span class="cmt">// Temperature sampling: in early game, pick moves randomly weighted</span>
+<span class="cmt">// by visit count (explores openings). In late game, pick argmax.</span>
+<span class="kw">function</span> <span class="fn">sampleMove</span>(root, useTemperature) {
+  <span class="kw">if</span> (!useTemperature) {
+    <span class="kw">return</span> root.<span class="prop">children</span>.<span class="fn">reduce</span>((b, c) <span class="op">=></span> c.<span class="prop">visits</span> <span class="op">></span> b.<span class="prop">visits</span> ? c : b).<span class="prop">move</span>;
+  }
+  <span class="kw">const</span> total <span class="op">=</span> root.<span class="prop">children</span>.<span class="fn">reduce</span>((s, c) <span class="op">=></span> s <span class="op">+</span> c.<span class="prop">visits</span>, <span class="num">0</span>);
+  <span class="kw">let</span> r <span class="op">=</span> Math.<span class="fn">random</span>() <span class="op">*</span> total;
+  <span class="kw">for</span> (<span class="kw">const</span> child <span class="kw">of</span> root.<span class="prop">children</span>) {
+    r <span class="op">-=</span> child.<span class="prop">visits</span>;
+    <span class="kw">if</span> (r <span class="op">&lt;=</span> <span class="num">0</span>) <span class="kw">return</span> child.<span class="prop">move</span>;
+  }
+  <span class="kw">return</span> root.<span class="prop">children</span>[root.<span class="prop">children</span>.<span class="prop">length</span> <span class="op">-</span> <span class="num">1</span>].<span class="prop">move</span>;
+}</code></pre>
+  </div>
+
+
+  <!-- ─────────── SECTION 30 ─────────── -->
+  <div id="s30">
+    <h2>30. Training Pipeline</h2>
+
+    <pre><code><span class="kw">async function</span> <span class="fn">trainGeneration</span>(network, numGames <span class="op">=</span> <span class="num">100</span>) {
+  console.<span class="fn">log</span>(<span class="str">'Self-playing...'</span>);
+
+  <span class="cmt">// 1. Generate training data through self-play</span>
+  <span class="kw">const</span> allSamples <span class="op">=</span> [];
+  <span class="kw">for</span> (<span class="kw">let</span> g <span class="op">=</span> <span class="num">0</span>; g <span class="op">&lt;</span> numGames; g<span class="op">++</span>) {
+    <span class="kw">const</span> gameSamples <span class="op">=</span> <span class="kw">await</span> <span class="fn">selfPlayGame</span>(network);
+    allSamples.<span class="fn">push</span>(...gameSamples);
+    <span class="kw">if</span> (g <span class="op">%</span> <span class="num">10</span> <span class="op">===</span> <span class="num">0</span>) console.<span class="fn">log</span>(<span class="str">`  Game ${g}/${numGames}, samples: ${allSamples.length}`</span>);
+  }
+
+  <span class="cmt">// 2. Shuffle samples (important — sequential positions are correlated)</span>
+  <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> allSamples.<span class="prop">length</span> <span class="op">-</span> <span class="num">1</span>; i <span class="op">></span> <span class="num">0</span>; i<span class="op">--</span>) {
+    <span class="kw">const</span> j <span class="op">=</span> Math.<span class="fn">floor</span>(Math.<span class="fn">random</span>() <span class="op">*</span> (i <span class="op">+</span> <span class="num">1</span>));
+    [allSamples[i], allSamples[j]] <span class="op">=</span> [allSamples[j], allSamples[i]];
+  }
+
+  <span class="cmt">// 3. Train on the generated data</span>
+  console.<span class="fn">log</span>(<span class="str">`Training on ${allSamples.length} positions...`</span>);
+  <span class="kw">const</span> xs       <span class="op">=</span> tf.<span class="fn">concat</span>(allSamples.<span class="fn">map</span>(s <span class="op">=></span> s.<span class="prop">boardTensor</span>));
+  <span class="kw">const</span> yValues  <span class="op">=</span> tf.<span class="fn">tensor</span>(allSamples.<span class="fn">map</span>(s <span class="op">=></span> [s.<span class="prop">value</span>]));
+  <span class="kw">const</span> yPolicy  <span class="op">=</span> tf.<span class="fn">tensor</span>(allSamples.<span class="fn">map</span>(s <span class="op">=></span> Array.<span class="fn">from</span>(s.<span class="prop">moveProbs</span>)));
+
+  <span class="kw">await</span> network.<span class="fn">fit</span>(xs, { value: yValues, policy: yPolicy }, {
+    epochs:    <span class="num">5</span>,
+    batchSize: <span class="num">256</span>,
+    shuffle:   <span class="kw">true</span>
+  });
+
+  xs.<span class="fn">dispose</span>(); yValues.<span class="fn">dispose</span>(); yPolicy.<span class="fn">dispose</span>();
+
+  <span class="cmt">// 4. Save this generation</span>
+  <span class="kw">await</span> network.<span class="fn">save</span>(<span class="str">`file://./models/gen-${Date.now()}`</span>);
+  console.<span class="fn">log</span>(<span class="str">'Generation complete.'</span>);
+}</code></pre>
+  </div>
+
+
+  <!-- ─────────── SECTION 31 ─────────── -->
+  <div id="s31">
+    <h2>31. Generations &amp; ELO</h2>
+
+    <p>After each generation of training, pit the new network against the previous one. If the new one wins more than
+      55% of matches, it becomes the new champion.</p>
+
+    <pre><code><span class="kw">async function</span> <span class="fn">evaluateNewNetwork</span>(newNet, oldNet, numGames <span class="op">=</span> <span class="num">40</span>) {
+  <span class="kw">let</span> newWins <span class="op">=</span> <span class="num">0</span>;
+
+  <span class="kw">for</span> (<span class="kw">let</span> g <span class="op">=</span> <span class="num">0</span>; g <span class="op">&lt;</span> numGames; g<span class="op">++</span>) {
+    <span class="cmt">// Alternate colors every other game for fairness</span>
+    <span class="kw">const</span> newNetIsWhite <span class="op">=</span> g <span class="op">%</span> <span class="num">2</span> <span class="op">===</span> <span class="num">0</span>;
+    <span class="kw">const</span> result        <span class="op">=</span> <span class="kw">await</span> <span class="fn">playGame</span>(
+      newNetIsWhite ? newNet : oldNet,
+      newNetIsWhite ? oldNet : newNet
+    );
+
+    <span class="kw">if</span> ((result <span class="op">===</span> <span class="str">'white'</span> <span class="op">&&</span> newNetIsWhite) <span class="op">||</span>
+        (result <span class="op">===</span> <span class="str">'black'</span> <span class="op">&&</span> !newNetIsWhite)) {
+      newWins<span class="op">++</span>;
+    }
+  }
+
+  <span class="kw">const</span> winRate <span class="op">=</span> newWins <span class="op">/</span> numGames;
+  console.<span class="fn">log</span>(<span class="str">`New network win rate: ${(winRate * 100).toFixed(1)}%`</span>);
+
+  <span class="kw">return</span> winRate <span class="op">></span> <span class="num">0.55</span>; <span class="cmt">// true = new network is better, promote it</span>
+}
+
+<span class="cmt">// The full training cycle:</span>
+<span class="kw">let</span> champion <span class="op">=</span> <span class="fn">buildAlphaZeroNetwork</span>(); <span class="cmt">// random weights</span>
+
+<span class="kw">for</span> (<span class="kw">let</span> generation <span class="op">=</span> <span class="num">0</span>; ; generation<span class="op">++</span>) {
+  <span class="kw">const</span> candidate <span class="op">=</span> cloneNetwork(champion);
+  <span class="kw">await</span> <span class="fn">trainGeneration</span>(candidate);
+  <span class="kw">const</span> isStronger  <span class="op">=</span> <span class="kw">await</span> <span class="fn">evaluateNewNetwork</span>(candidate, champion);
+  <span class="kw">if</span> (isStronger) {
+    champion <span class="op">=</span> candidate;
+    console.<span class="fn">log</span>(<span class="str">`Generation ${generation}: new champion!`</span>);
+  } <span class="kw">else</span> {
+    console.<span class="fn">log</span>(<span class="str">`Generation ${generation}: old champion retained.`</span>);
+  }
+}</code></pre>
+  </div>
+
+
+  <!-- ════════════════════ INTEGRATION ════════════════════ -->
+
+  <div id="s32">
+    <div class="chapter-tag">Chapter 6 · Integration</div>
+    <h2>32. Python vs TensorFlow.js</h2>
+
+    <table>
+      <tr>
+        <th></th>
+        <th>TensorFlow.js (Node.js)</th>
+        <th>Python + PyTorch/TF</th>
+      </tr>
+      <tr>
+        <td>Language</td>
+        <td>JavaScript — same as your server</td>
+        <td>Python — separate process</td>
+      </tr>
+      <tr>
+        <td>Training speed</td>
+        <td>Slower (10–50×)</td>
+        <td>Much faster, GPU support is mature</td>
+      </tr>
+      <tr>
+        <td>Integration</td>
+        <td>Direct — require() into server.js</td>
+        <td>REST API between Node and Python</td>
+      </tr>
+      <tr>
+        <td>Community</td>
+        <td>Smaller, fewer chess-specific examples</td>
+        <td>Huge — most ML literature is Python</td>
+      </tr>
+      <tr>
+        <td>GPU training</td>
+        <td>Limited</td>
+        <td>Excellent (CUDA)</td>
+      </tr>
+      <tr>
+        <td>Recommendation</td>
+        <td>Phase 1 + 2, learning, small nets</td>
+        <td>Phase 3 self-play at scale</td>
+      </tr>
+    </table>
+
+    <div class="callout tip">
+      <div class="callout-title">Practical Advice</div>
+      Start with TensorFlow.js — you already know JavaScript, one language is simpler, and TF.js is genuinely capable
+      for Phase 1 and 2. When you hit the self-play training bottleneck in Phase 3, migrate the training code to Python
+      while keeping the Node.js server and game logic unchanged.
+    </div>
+  </div>
+
+
+  <!-- ─────────── SECTION 33 ─────────── -->
+  <div id="s33">
+    <h2>33. Serving the Model</h2>
+
+    <h3>Option A: TensorFlow.js directly in server.js</h3>
+    <pre><code><span class="cmt">// server.js — load model once at startup</span>
+<span class="kw">const</span> tf    <span class="op">=</span> require(<span class="str">'@tensorflow/tfjs-node'</span>);
+<span class="kw">let</span>   model <span class="op">=</span> null;
+
+<span class="kw">async function</span> <span class="fn">startServer</span>() {
+  model <span class="op">=</span> <span class="kw">await</span> tf.<span class="fn">loadLayersModel</span>(<span class="str">'file://./models/champion/model.json'</span>);
+  console.<span class="fn">log</span>(<span class="str">'Model loaded'</span>);
+  httpServer.<span class="fn">listen</span>(<span class="num">3000</span>);
+}
+<span class="fn">startServer</span>();
+
+<span class="cmt">// In the move handler, call the model:</span>
+<span class="kw">case</span> <span class="str">'get_bot_move'</span>: {
+  <span class="kw">const</span> move <span class="op">=</span> <span class="kw">await</span> <span class="fn">getBotMove</span>(game, model);
+  <span class="fn">broadcast</span>(gameId, { type: <span class="str">'move_made'</span>, ...move });
+  <span class="kw">break</span>;
+}</code></pre>
+
+    <h3>Option B: Python model server (for Phase 3)</h3>
+    <pre><code><span class="cmt">// In Node.js server — call Python via HTTP</span>
+<span class="kw">async function</span> <span class="fn">getBotMove</span>(game) {
+  <span class="kw">const</span> response <span class="op">=</span> <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'http://localhost:5001/move'</span>, {
+    method:  <span class="str">'POST'</span>,
+    headers: { <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span> },
+    body:    JSON.<span class="fn">stringify</span>({ board: game.<span class="prop">board</span>, turn: game.<span class="prop">turn</span> })
+  });
+  <span class="kw">return</span> response.<span class="fn">json</span>(); <span class="cmt">// { from: [r,c], to: [r,c] }</span>
+}</code></pre>
+
+    <pre><code><span class="cmt"># Python Flask model server (model_server.py)</span>
+<span class="cmt"># from flask import Flask, request, jsonify</span>
+<span class="cmt"># import torch</span>
+
+<span class="cmt"># app = Flask(__name__)</span>
+<span class="cmt"># model = torch.load('champion.pth')</span>
+<span class="cmt"># model.eval()</span>
+<span class="cmt">#</span>
+<span class="cmt"># @app.route('/move', methods=['POST'])</span>
+<span class="cmt"># def get_move():</span>
+<span class="cmt">#     data  = request.json</span>
+<span class="cmt">#     board = data['board']</span>
+<span class="cmt">#     move  = run_mcts(board, model, simulations=800)</span>
+<span class="cmt">#     return jsonify(move)</span>
+<span class="cmt">#</span>
+<span class="cmt"># app.run(port=5001)</span></code></pre>
+  </div>
+
+
+  <!-- ─────────── SECTION 34 ─────────── -->
+  <div id="s34">
+    <h2>34. Full System Architecture</h2>
+
+    <div class="diagram">
+      <span class="hi">browser (client.html)</span>
+      ↕ WebSocket (moves, board updates)
+      <span class="hi">server.js</span> (Node.js)
+      ├── chess_logic.js (move validation, game state)
+      ├── bot.js (MCTS / minimax / move selection)
+      │ └── model.js (TF.js model loading + inference)
+      └── training/
+      ├── self_play.js (generate games)
+      ├── train.js (fit model on game data)
+      └── evaluate.js (pit networks against each other)
+
+      <span class="hi">File system:</span>
+      models/
+      gen-001/ model.json + weights.bin
+      gen-002/ ...
+      champion/ → symlink to best model
+
+      <span class="hi">Optional Python sidecar (Phase 3 at scale):</span>
+      model_server.py → Flask API on :5001
+      training.py → PyTorch training loop
+      self_play.py → Multi-process game generation
+    </div>
+  </div>
+
+
+  <!-- ─────────── SECTION 35 ─────────── -->
+  <div id="s35">
+    <h2>35. Quick Reference</h2>
+
+    <h3>Build order</h3>
+    <ol class="steps">
+      <li>Finish 2-player game with WebSockets (you're almost there)</li>
+      <li>Write <code>getAllLegalMoves(game)</code> — this is the foundation of everything</li>
+      <li>Add minimax with alpha-beta, depth 4, hand-crafted eval + piece-square tables</li>
+      <li>Encode board as 8×8×12 tensor, build value network, train on Lichess PGN data</li>
+      <li>Swap minimax eval for neural network eval — watch strength improve</li>
+      <li>Build MCTS, add policy head to network, generate training data via self-play</li>
+      <li>Implement generation cycle: self-play → train → evaluate → promote</li>
+    </ol>
+
+    <h3>Key terms at a glance</h3>
+    <table>
+      <tr>
+        <th>Term</th>
+        <th>Meaning</th>
+      </tr>
+      <tr>
+        <td>Tensor</td>
+        <td>Multi-dimensional array of numbers — the language neural nets speak</td>
+      </tr>
+      <tr>
+        <td>Weight</td>
+        <td>A number the network learns — there are millions of these</td>
+      </tr>
+      <tr>
+        <td>Gradient</td>
+        <td>How much the loss changes if you nudge a weight slightly</td>
+      </tr>
+      <tr>
+        <td>Backprop</td>
+        <td>Algorithm to compute gradients for every weight in the network</td>
+      </tr>
+      <tr>
+        <td>Epoch</td>
+        <td>One full pass through the training dataset</td>
+      </tr>
+      <tr>
+        <td>Batch</td>
+        <td>A small subset of the dataset used for one gradient update</td>
+      </tr>
+      <tr>
+        <td>Overfitting</td>
+        <td>Network memorizes training data, fails on new positions</td>
+      </tr>
+      <tr>
+        <td>Dropout</td>
+        <td>Randomly disabling neurons during training to prevent overfitting</td>
+      </tr>
+      <tr>
+        <td>ReLU</td>
+        <td>Activation function: <code>max(0, x)</code> — default for hidden layers</td>
+      </tr>
+      <tr>
+        <td>Tanh</td>
+        <td>Activation function squashing output to −1..+1 — used for value head</td>
+      </tr>
+      <tr>
+        <td>Softmax</td>
+        <td>Converts a vector to probabilities summing to 1 — used for policy head</td>
+      </tr>
+      <tr>
+        <td>Minimax</td>
+        <td>Algorithm searching the game tree assuming both players play optimally</td>
+      </tr>
+      <tr>
+        <td>Alpha-Beta</td>
+        <td>Pruning optimization for minimax — same result, dramatically fewer nodes</td>
+      </tr>
+      <tr>
+        <td>MCTS</td>
+        <td>Tree search that samples promising paths, guided by the network</td>
+      </tr>
+      <tr>
+        <td>PUCT</td>
+        <td>Selection formula balancing exploration vs exploitation in MCTS</td>
+      </tr>
+      <tr>
+        <td>Value head</td>
+        <td>Network output predicting who is winning (−1 to +1)</td>
+      </tr>
+      <tr>
+        <td>Policy head</td>
+        <td>Network output predicting move probabilities (4096 values)</td>
+      </tr>
+      <tr>
+        <td>Self-play</td>
+        <td>Network plays itself to generate training data — core of AlphaZero</td>
+      </tr>
+      <tr>
+        <td>ELO</td>
+        <td>Chess rating system — used to measure bot strength across generations</td>
+      </tr>
+    </table>
+
+    <h3>Things that will trip you up</h3>
+    <ul>
+      <li><strong>Memory leaks</strong> — always use <code>tf.tidy()</code> or manually call <code>.dispose()</code> on
+        tensors</li>
+      <li><strong>Correlated training data</strong> — consecutive positions in a game are nearly identical. Always
+        shuffle.</li>
+      <li><strong>Vanishing gradients</strong> — deep networks can have near-zero gradients in early layers. Use ReLU,
+        not sigmoid, in hidden layers.</li>
+      <li><strong>getAllLegalMoves must be correct</strong> — if it generates illegal moves or misses legal ones,
+        everything downstream is broken. Test this exhaustively first.</li>
+      <li><strong>NaN loss</strong> — usually means learning rate is too high. Divide by 10 and retry.</li>
+      <li><strong>Self-play collapse</strong> — if both players always draw (e.g. by repetition), the network gets no
+        learning signal. Add draw penalties to the reward.</li>
+    </ul>
+
+    <hr>
+    <div style="text-align:center; padding:2rem 0 1rem; color:var(--text-dim); font-size:0.85rem;">
+      Chess AI Study Notes · Phase by phase, one piece at a time.
+    </div>
+  </div>
+
+  </main>
+  </div>
+</body>
+
+</html>

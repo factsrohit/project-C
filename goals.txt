@@ -1,0 +1,16 @@
+project C
+goals status:
+
+
+learn websockets (done)
+make chess logic
+represent pieces in web document
+finalise online playing mechanism 
+
+
+
+long term:
+
+secret.
+
+
