@@ -1,6 +1,8 @@
 :root {
 
-  /* ─── Whites (six distinct tones) ─────────────────────────── */
+  /* ================================================================
+     WHITES — six distinct tones
+     ================================================================ */
   --white-pure:   #ffffff;   /* True white — cards, modals */
   --white-ice:    #f5f9ff;   /* Page background — barely-blue tint */
   --white-sky:    #eef4ff;   /* Cool panels, hero sections */
@@ -8,7 +10,12 @@
   --white-blush:  #fff8f5;   /* Warm callouts, toasts */
   --white-solar:  #fffbf0;   /* Warning-adjacent surfaces */
 
-  /* ─── Blues ───────────────────────────────────────────────── */
+
+  /* ================================================================
+     BLUES — dark to electric
+     ================================================================ */
+
+  /* — Deep / Semantic — */
   --blue-midnight: #0a1a3d;  /* Near-black for high-contrast text */
   --blue-navy:     #0c2d6e;  /* Dark backgrounds, rich banners */
   --blue-royal:    #0047b3;  /* Headings, icons */
@@ -19,32 +26,89 @@
   --blue-mist:     #c8e2ff;  /* Borders on blue surfaces */
   --blue-haze:     #ddeeff;  /* Badge fills, tinted bg */
 
-  /* ─── Oranges ─────────────────────────────────────────────── */
+  /* — Vibrant — */
+  --blue-vivid:         #0050dc;  /* Renamed from conflicting --blue-royal */
+  --blue-cobalt-bright: #0064ff;  /* Renamed from conflicting --blue-cobalt */
+  --blue-electric-alt:  #2979ff;  /* Renamed from conflicting --blue-electric */
+  --blue-azure:         #008cff;
+  --blue-aqua:          #00b0ff;  /* Renamed from conflicting --blue-bright */
+  --blue-cyan:          #00c3ff;  /* Renamed from conflicting --blue-sky */
+  --blue-cyan-electric: #00d2ff;
+  --blue-plasma:        #448aff;
+
+
+  /* ================================================================
+     REDS — deep to neon
+     ================================================================ */
+
+  /* — Semantic — */
+  --red-crimson: #b31515;  /* Error text on light surfaces */
+  --red-signal:  #e02020;  /* Danger button, alert icon */
+  --red-hot:     #ff4d4d;  /* Hover state, active error */
+  --red-tint:    #ffe8e8;  /* Danger badge fill */
+  --red-soft:    #ffeae3;  /* Renamed from conflicting --red-coral (softer error surface) */
+
+  /* — Vibrant — */
+  --red-classic:    #cc0000;
+  --red-vivid:      #dc143c;  /* Renamed from conflicting --red-crimson (vibrant) */
+  --red-pure:       #ff0000;
+  --red-scarlet:    #ff2400;  /* ★ best all-rounder */
+  --red-vermillion: #ff4500;
+  --red-neon:       #ff004c;  /* ★ most electric */
+  --red-coral:      #ff6680;  /* Vibrant coral — now unique */
+
+
+  /* ================================================================
+     ORANGES — ember to torch
+     ================================================================ */
+
+  /* — Semantic — */
   --orange-ember:     #8a1f00;  /* Deep warning, text on light */
   --orange-flame:     #c43600;  /* Strong accent, icon fills */
   --orange-blaze:     #ff5c00;  /* Secondary CTA, bold action */
   --orange-tangerine: #ff7a1a;  /* Hover on orange */
   --orange-amber:     #ffa040;  /* Charts, illustrations */
   --orange-peach:     #ffc470;  /* Soft decorative tint */
-  --orange-tint:      #fff0e0;  /* Badge fill — pairing: --orange-ember text */
+  --orange-tint:      #fff0e0;  /* Badge fill — pair with --orange-ember text */
 
-  /* ─── Reds ────────────────────────────────────────────────── */
-  --red-crimson: #b31515;  /* Error text on light */
-  --red-signal:  #e02020;  /* Danger button, alert icon */
-  --red-hot:     #ff4d4d;  /* Hover state, active error */
-  --red-tint:    #ffe8e8;  /* Danger badge fill */
-  --red-coral:   #ffeae3;  /* Softer error surface */
+  /* — Vibrant — */
+  --orange-blaze-vivid: #ff6400;  /* Renamed from conflicting --orange-blaze */
+  --orange-fire:        #ff7800;  /* ★ best all-rounder */
+  --orange-amber-deep:  #ff8c00;  /* Renamed from conflicting --orange-amber */
+  --orange-vivid:       #ffa000;
+  --orange-deep:        #ff6f00;
+  --orange-glow:        #ff9100;
+  --orange-sunset:      #ffb000;
+  --orange-torch:       #ff5722;  /* ★ most electric */
 
-   /* ─── Deep Greens ─────────────────────────────────────────── */
+
+  /* ================================================================
+     YELLOWS
+     ================================================================ */
+  --yellow-gold:   #ffd600;  /* ★ best all-rounder */
+  --yellow-pure:   #ffea00;
+  --yellow-neon:   #ffff00;
+  --yellow-amber:  #ffc400;
+  --yellow-flash:  #fff000;
+  --yellow-volt:   #e6ff00;  /* ★ most electric */
+  --yellow-sun:    #ffdc32;
+  --yellow-honey:  #ffca28;
+
+
+  /* ================================================================
+     GREENS — deep to neon
+     ================================================================ */
+
+  /* — Deep — */
   --green-void:     #042d14;  /* Near-black green — max depth */
   --green-obsidian: #0d1f14;  /* Dark text on green surfaces */
   --green-forest:   #1b4332;  /* Primary dark green */
   --green-pine:     #2d5a3d;  /* Body text on light green */
   --green-hunter:   #2d6a4f;  /* Muted text, icons */
   --green-jungle:   #40916c;  /* Secondary labels */
-  --lichess-green: #769656;
+  --green-lichess:  #769656;  /* Classic chess board green */
 
-  /* ─── Mid Greens ──────────────────────────────────────────── */
+  /* — Mid — */
   --green-kelly:    #1a7a3c;  /* Bold CTA — dark mode friendly */
   --green-success:  #16a34a;  /* Semantic success */
   --green-signal:   #22c55e;  /* Alert icons, status dots */
@@ -52,16 +116,7 @@
   --green-sage:     #74c69d;  /* Borders on green surfaces */
   --green-lime:     #4ade80;  /* Decorative, charts */
 
-  /* ─── Light Greens & Green Whites ───────────────────────── */
-  --green-spearmint: #95d5b2;  /* Highlight fills */
-  --green-seafoam:   #b7e4c7;  /* Default border on green cards */
-  --green-mint:      #c3f0ca;  /* Stat card backgrounds */
-  --green-dew:       #d8f3dc;  /* Badge fills */
-  --green-frost:     #e8fdf0;  /* Panel backgrounds */
-  --green-whisper:   #f0fff4;  /* Hover states */
-  --green-white:     #f2fbf5;  /* Page bg — green tinted white */
-
-  /* ─── Teal & Neon Crossovers ─────────────────────────────── */
+  /* — Teal & Neon — */
   --green-teal:       #059669;
   --green-aqua:       #10b981;
   --green-crystal:    #6ee7b7;
@@ -69,37 +124,49 @@
   --green-electric:   #a3e635;
   --green-chartreuse: #bbf451;
 
-  /* ─── Gradient Surfaces ───────────────────────────────────── */
-  --gradient-forest:    linear-gradient(120deg, #f0fff4 0%, #d8f3dc 100%);
-  --gradient-spearmint: linear-gradient(120deg, #e8fdf0 0%, #b7e4c7 100%);
-  --gradient-green-sky: linear-gradient(120deg, #f0fff4 0%, #e0f2fe 100%);
-  --gradient-green-sun: linear-gradient(120deg, #f2fbf5 0%, #fffbf0 100%);
+  /* — Light & White-adjacent — */
+  --green-spearmint: #95d5b2;  /* Highlight fills */
+  --green-seafoam:   #b7e4c7;  /* Default border on green cards */
+  --green-mint:      #c3f0ca;  /* Stat card backgrounds */
+  --green-dew:       #d8f3dc;  /* Badge fills */
+  --green-frost:     #e8fdf0;  /* Panel backgrounds */
+  --green-whisper:   #f0fff4;  /* Hover states */
+  --green-white:     #f2fbf5;  /* Page bg — green-tinted white */
 
-  /* ─── Shadows (green-tinted) ─────────────────────────────── */
-  --shadow-green-xs: 0 1px 3px  rgba(0, 80, 40, 0.06),
-                     0 1px 2px  rgba(0, 80, 40, 0.04);
-  --shadow-green-sm: 0 4px 12px rgba(0, 80, 40, 0.08),
-                     0 2px 4px  rgba(0, 80, 40, 0.04);
-  --shadow-green-md: 0 8px 24px rgba(0, 80, 40, 0.10),
-                     0 3px 6px  rgba(0, 80, 40, 0.05);
-  --shadow-green-lg: 0 16px 48px rgba(0, 80, 40, 0.12),
-                     0 6px 12px rgba(0, 80, 40, 0.06);
+  /* — Vibrant — */
+  --green-classic:      #00a000;
+  --green-vivid:        #00c800;
+  --green-neon:         #00ff00;
+  --green-flash:        #39ff14;  /* Renamed from conflicting --green-electric */
+  --green-signal-alt:   #2ecc40;  /* Renamed from conflicting --green-signal */
+  --green-glow:         #00e676;  /* Renamed from conflicting --green-mint */
+  --green-lime-vivid:   #64dc00;  /* Renamed from conflicting --green-lime */
+  --green-aqua-neon:    #00ffa0;  /* Renamed from conflicting --green-aqua */
 
-  /* ─── Typography (blue-dark scale) ───────────────────────── */
-  --text-ink:       #0a0f1e;   /* Max contrast headings */
-  --text-title:     #0a1a3d;   /* Section headings */
-  --text-body:      #1e3464;   /* Body copy */
-  --text-secondary: #3a5280;   /* Labels, subtitles */
-  --text-muted:     #5572a0;   /* Captions, timestamps */
-  --text-faint:     #8aabcc;   /* Placeholders, disabled */
+
+  /* ================================================================
+     TYPOGRAPHY
+     ================================================================ */
+  --text-ink:       #0a0f1e;  /* Max contrast headings */
+  --text-title:     #0a1a3d;  /* Section headings */
+  --text-body:      #1e3464;  /* Body copy */
+  --text-secondary: #3a5280;  /* Labels, subtitles */
+  --text-muted:     #5572a0;  /* Captions, timestamps */
+  --text-faint:     #8aabcc;  /* Placeholders, disabled */
   --text-on-accent: #ffffff;
 
-  /* ─── Borders ─────────────────────────────────────────────── */
+
+  /* ================================================================
+     BORDERS
+     ================================================================ */
   --border-hairline: #e0eaf8;  /* Faintest dividers */
   --border-default:  #c8d8f0;  /* Cards, inputs */
   --border-strong:   #a0bcdf;  /* Emphasis, focus rings */
 
-  /* ─── Semantic shortcuts ──────────────────────────────────── */
+
+  /* ================================================================
+     SEMANTIC SHORTCUTS
+     ================================================================ */
   --primary:       var(--blue-cobalt);
   --primary-hover: var(--blue-electric);
   --primary-tint:  var(--blue-haze);
@@ -108,31 +175,61 @@
   --accent-tint:   var(--orange-tint);
   --danger:        var(--red-signal);
   --danger-tint:   var(--red-tint);
+  --success:       var(--green-success);
+  --success-tint:  var(--green-dew);
+  --warning:       var(--orange-amber);
+  --warning-tint:  var(--orange-tint);
 
-  /* ─── Gradient surfaces ───────────────────────────────────── */
-  --gradient-blue:   linear-gradient(120deg, #eef4ff 0%, #ddeeff 100%);
-  --gradient-ember:  linear-gradient(120deg, #fff8f5 0%, #ffeae3 100%);
-  --gradient-aurora: linear-gradient(120deg, #f0f4ff 0%, #ffe8e8 100%);
-  --gradient-solar:  linear-gradient(120deg, #fffbf0 0%, #fff0e0 100%);
 
-  /* ─── Shadows (blue-tinted) ───────────────────────────────── */
-  --shadow-xs: 0 1px 3px  rgba(0, 50, 160, 0.06),
-               0 1px 2px  rgba(0, 50, 160, 0.04);
-  --shadow-sm: 0 4px 12px rgba(0, 50, 160, 0.08),
-               0 2px 4px  rgba(0, 50, 160, 0.04);
-  --shadow-md: 0 8px 24px rgba(0, 50, 160, 0.10),
-               0 3px 6px  rgba(0, 50, 160, 0.05);
-  --shadow-lg: 0 16px 48px rgba(0, 50, 160, 0.12),
-               0 6px 12px rgba(0, 50, 160, 0.06);
+  /* ================================================================
+     GRADIENTS
+     ================================================================ */
+  --gradient-blue:        linear-gradient(120deg, #eef4ff 0%, #ddeeff 100%);
+  --gradient-ember:       linear-gradient(120deg, #fff8f5 0%, #ffeae3 100%);
+  --gradient-aurora:      linear-gradient(120deg, #f0f4ff 0%, #ffe8e8 100%);
+  --gradient-solar-soft:  linear-gradient(120deg, #fffbf0 0%, #fff0e0 100%);  /* Renamed — was duplicate */
+  --gradient-forest:      linear-gradient(120deg, #f0fff4 0%, #d8f3dc 100%);
+  --gradient-spearmint:   linear-gradient(120deg, #e8fdf0 0%, #b7e4c7 100%);
+  --gradient-green-sky:   linear-gradient(120deg, #f0fff4 0%, #e0f2fe 100%);
+  --gradient-green-sun:   linear-gradient(120deg, #f2fbf5 0%, #fffbf0 100%);
+  --gradient-fire:        linear-gradient(135deg, #ff2400, #ff8c00);
+  --gradient-ocean:       linear-gradient(135deg, #0064ff, #00d2ff);
+  --gradient-volt:        linear-gradient(135deg, #00a000, #e6ff00);
+  --gradient-sunrise:     linear-gradient(135deg, #ff004c, #ffd600);
+  --gradient-aurora-vib:  linear-gradient(135deg, #0064ff, #ff004c);  /* Renamed — was duplicate */
+  --gradient-solar:       linear-gradient(135deg, #ff8c00, #ffd600);
 
-  /* ─── Radii ───────────────────────────────────────────────── */
+
+  /* ================================================================
+     GLOW SHADOWS
+     ================================================================ */
+  --glow-red:    0 3px 14px rgba(255,  36,  0, 0.45);
+  --glow-blue:   0 3px 14px rgba(  0, 100, 255, 0.42);
+  --glow-green:  0 3px 14px rgba(  0, 160,  0, 0.38);
+  --glow-orange: 0 3px 14px rgba(255, 120,  0, 0.42);
+  --glow-yellow: 0 3px 14px rgba(255, 214,  0, 0.48);
+
+  --shadow-xs: 0 1px 3px  rgba(0, 50, 160, 0.06), 0 1px 2px  rgba(0, 50, 160, 0.04);
+  --shadow-sm: 0 4px 12px rgba(0, 50, 160, 0.08), 0 2px 4px  rgba(0, 50, 160, 0.04);
+  --shadow-md: 0 8px 24px rgba(0, 50, 160, 0.10), 0 3px 6px  rgba(0, 50, 160, 0.05);
+  --shadow-lg: 0 16px 48px rgba(0, 50, 160, 0.12), 0 6px 12px rgba(0, 50, 160, 0.06);
+
+  --shadow-green-xs: 0 1px 3px  rgba(0, 80, 40, 0.06), 0 1px 2px  rgba(0, 80, 40, 0.04);
+  --shadow-green-sm: 0 4px 12px rgba(0, 80, 40, 0.08), 0 2px 4px  rgba(0, 80, 40, 0.04);
+  --shadow-green-md: 0 8px 24px rgba(0, 80, 40, 0.10), 0 3px 6px  rgba(0, 80, 40, 0.05);
+  --shadow-green-lg: 0 16px 48px rgba(0, 80, 40, 0.12), 0 6px 12px rgba(0, 80, 40, 0.06);
+
+
+  /* ================================================================
+     RADII
+     ================================================================ */
   --radius-sm: 6px;
   --radius:    8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
 }
 
-body{
+body {
     background-color: var(--white-ice);
 }
 
@@ -168,6 +265,10 @@ body{
     width: fit-content;
 }
 
+.selected {
+    background-color: var(--blue-bright);
+}
+
 /* Chess Board Finish */
 
 /*Error Message Starts*/
@@ -182,11 +283,11 @@ body{
 }
 
 .errorMessage {
-    font-family :Arial, Helvetica, sans-serif;
+    font-family: Arial, Helvetica, sans-serif;
     margin: 10px;
     align-self: center;
-    height : auto;
-    width : 80%;
+    height: auto;
+    width: 80%;
     padding: 8px;
     border-radius: 8px;
     background: var(--white-pure);
@@ -195,7 +296,7 @@ body{
     border: var(--border-strong) 2px solid;
     border-color: var(--red-hot);
     box-shadow: var(--shadow-lg);
-        
+
     animation: slideIn 0.5s ease;
     transition: opacity 0.3s ease, transform 0.3s ease;
 }
@@ -203,14 +304,16 @@ body{
 @keyframes slideIn {
     0% {
         opacity: 0;
-        transform : translateX(20vw);
+        transform: translateX(20vw);
     }
-    100%{
+
+    100% {
         opacity: 1;
         transform: translateX(0);
     }
 }
-.errorMessage.hide{
+
+.errorMessage.hide {
     opacity: 0;
     transform: translateX(20vw);
 }
@@ -226,77 +329,149 @@ body{
     justify-content: center;
     gap: 10px;
 }
-#pingWrapper{
+
+#pingWrapper {
     display: inline-flex;
     align-items: center;
     gap: 4px;
 }
-#ping{
+
+#ping {
     border-radius: 50%;
-    height:10px;
+    height: 10px;
     width: 10px;
     animation: pulse 2s infinite;
 }
 
-#ping.red{
+#ping.red {
     background-color: var(--red-signal);
 }
-#ping.green{
+
+#ping.green {
     background-color: var(--green-crystal);
 }
-#ping.orange{
+
+#ping.orange {
     background-color: var(--orange-amber);
 }
-@keyframes pulse{
-    0%{
-        transform : scale(1);
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
     }
-    50%{
-        transform : scale(0.70);
+
+    50% {
+        transform: scale(0.70);
     }
-    100%{
+
+    100% {
         transform: scale(1);
     }
 }
 
 
 /*DashBoard*/
-header{
-    background-color: var(--blue-mist);
+header {
+    margin:10px;
+    background-color: var(--blue-plasma);
     width: fit-content;
-    padding: 30px;
+    padding: 20px 30px 20px 30px;
     border-radius: var(--radius-lg);
+    color: var(--white-cloud);
 }
-.announce{
-    width : fit-content;
-    color : var(--text-body);
+
+.announce {
+    width: fit-content;
     font-size: 20px;
 }
 
-#match{
-    display:none;
-}
-#boardBox{
-    width: fit-content;
-}
-#boardBox.black-view #board{
-    transform : rotate(180deg);
-}
-#boardBox.black-view #board .piece{
-    transform : rotate(180deg);
-}
 
-
-button{
+button {
     border-radius: var(--radius-xl);
     padding: 10px 20px 10px 20px;
     margin: 5px;
     font-size: 15px;
-    color:var(--white-ice);
+    color: var(--white-ice);
     border: var(--blue-electric) 2px solid;
     background-color: var(--blue-electric);
 }
-button:hover{
+
+button:hover {
     transform: scale(0.95);
-    background-color: var(--green-aqua);
+    background-color: var(--blue-haze);
+    color: var(--blue-cobalt);
 }
+
+
+.pageWrapper {
+    display: flex;
+    flex-direction: column;
+}
+
+.pageContentBlock {
+    flex: 0 0;
+}
+
+/* match */
+#match {
+    display: none;
+    width: fit-content;
+}
+.container{
+    background-color: var(--blue-mist);
+    margin:10px;
+    padding: 30px;
+    border-radius: var(--radius-xl);
+    width: fit-content;
+}
+
+#boardBox {
+    width: fit-content;
+}
+
+#boardBox.black-view #board {
+    transform: rotate(180deg);
+}
+
+#boardBox.black-view #board .piece {
+    transform: rotate(180deg);
+}
+
+#versus {
+    font-size: 24px;
+    font-family: monospace;
+}
+
+#turn {
+    font-size: 20px;
+}
+
+#winnerPopUP {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    justify-content: center;
+    /* horizontal center */
+    align-items: center;
+    /* vertical center */
+
+    backdrop-filter: blur(3px);
+    z-index: 100;
+    perspective: 1000px;
+    perspective-origin: center center;
+}
+
+#winnerMsg {
+    width: 70%;
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--white-ice);
+    text-shadow: 0 0 20px var(--blue-electric),
+    0 0 10px var(--blue-midnight);
+    border: 5px solid var(--blue-electric);
+    padding: 30px;
+    border-radius: var(--radius-xl);
+    box-shadow: 0 0 30px var(--blue-azure);
+    font-size: 10vmin;
+} 

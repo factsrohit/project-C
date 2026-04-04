@@ -12,6 +12,10 @@ const PIECES = {
     WK: '♔', WQ: '♕', WR: '♖', WB: '♗', WN: '♘', WP: '♙',
     BK: '♚', BQ: '♛', BR: '♜', BB: '♝', BN: '♞', BP: '♟',
 };
+const PIECENAMES = {
+    K: 'King', Q: 'Queen', R: 'Rook', B: 'Bishop', N: 'Knight', P: 'Pawn',
+};
+
 function renderBoard(board) {
     const boardBox = document.getElementById('boardBox');
     boardBox.innerHTML = '';
@@ -19,7 +23,7 @@ function renderBoard(board) {
 
     const selectedPiece = document.createElement('p');
     selectedPiece.id = "selectedPiece";
-    selectedPiece.textContent = "NONE";
+    selectedPiece.textContent = "Selected Piece: NONE";
 
     boardBox.appendChild(selectedPiece);
 
@@ -59,10 +63,14 @@ function onSqrClick(event) {
     const row = parseInt(square.dataset.row);
     const col = parseInt(square.dataset.col);
     const piece = square.querySelector('.piece');
-    if (piece && piece.dataset.name === selectedPiece.textContent) {
-        selectedPiece.textContent = 'NONE';
+
+    document.querySelectorAll('.selected').forEach(s => s.classList.remove('selected'));
+
+    if (piece && piece.dataset.name === selectedPiece.dataset.name) {
+        selectedPiece.textContent = 'Selected Piece: NONE';
         delete selectedPiece.dataset.row;
         delete selectedPiece.dataset.col;
+        delete selectedPiece.dataset.name;
         return;
 
     }
@@ -71,23 +79,33 @@ function onSqrClick(event) {
             [ selectedPiece.dataset.row, selectedPiece.dataset.col ],
             [ row, col ]
         );
-        selectedPiece.textContent = `NONE`;
+        selectedPiece.textContent = `Selected Piece: NONE`;
         delete selectedPiece.dataset.row;
         delete selectedPiece.dataset.col;
+        delete selectedPiece.dataset.name;
         return;
     }
     if (piece) {
         const name = piece.dataset.name;
         const symbol = piece.textContent;
         console.log(`clicked [${row}][${col}] — piece: ${name} (${symbol})`);
-        selectedPiece.textContent = `${name}`;
+        selectedPiece.textContent = `Selected Piece: ${getPiece(name)}`;
+        selectedPiece.dataset.name = name;
         selectedPiece.dataset.row = row;
         selectedPiece.dataset.col = col;
+        square.classList.add('selected');
         return;
     }
 
 }
 
+function getPiece(piece){
+    let pieceName = ''; 
+    if(piece[0]==='W')pieceName='White ';
+    else pieceName='Black '
+    pieceName+=PIECENAMES[piece[1]];
+    return pieceName;
+}
 import ws from '../script.js'
 function sendMove(moveFrom, moveTo) {
     ws.send(JSON.stringify({ type: 'moveIntent', data:{ from: moveFrom, to: moveTo } }));

@@ -20,7 +20,7 @@ function startGame(e) {
     announce.innerText = `match found 
             you are player : ${e.color}`;
     setGameId.innerText = ` Game ID: ${e.gameId}`;
-    versus.innerText = `${e.players.white}(white) VS ${e.players.black}(black)`;
+    versus.innerText = `${e.players.white}(white) VS ${e.players.black}(black)`.toUpperCase();
 
     match.style.display = 'block';
 }

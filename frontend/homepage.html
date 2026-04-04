@@ -9,41 +9,52 @@
 </head>
 
 <body>
-    <header>
-        <p class="announce" id="playerName">You are not connected to the server</p>
-        <p class="announce" id="announce">things will echo back here</p>
-        <div class="statusWrapper">
-            <span class="announce" id="conStatus">Connecting...</span>
-            <div id="pingWrapper">
-                <div id="ping"></div>
-                <span id="pingText"></span>
-            </div>
-        </div>
-    </header>
     <aside>
         <div id='errorPopUp'>
         </div>
     </aside>
-
-    <main>
-        <div id='match'>
-            <p id="game-id"></p>
-            <p id="versus"></p>
-            <p id="turn"></p>
-            <div id="boardBox">
-            </div>
-            <input type="text" id='msg'></input>
-            <button class='btn send' id="send-btn">SEND</button>
-        </div>
-    </main>
     <article>
         <div id='winnerPopUp'>
+            <span id="winnerMsg"> winner has been decided !
+                white won the match !
+            </span>
         </div>
     </article>
+    <div class="pageWrapper">
+
+        <div class="pageContentBlock">
+            <header>
+                <p class="announce" id="playerName">You are not connected to the server</p>
+                <div class="statusWrapper">
+                    <span class="announce" id="conStatus">Connecting...</span>
+                    <div id="pingWrapper">
+                        <div id="ping"></div>
+                        <span id="pingText"></span>
+                    </div>
+                </div>
+            </header>
+        </div>
 
 
-    <button class='btn join' id="join-btn">JOIN a Match</button>
-    <button class='btn logout' id="logout-btn">logout</button>
+        <div class="pageContentBlock">
+            <main class="matchInfoContainer container">
+                <p class="announce" id="announce">things will echo back here</p>
+                <div id='match'>
+                    <p id="game-id"></p>
+                    <p id="versus"></p>
+                    <p id="turn"></p>
+                    <div id="boardBox">
+                    </div>
+                    <input type="text" id='msg'></input>
+                    <button class='btn send' id="send-btn">SEND</button>
+                </div>
+            </main>
+        </div>
+        <div class="pageContentBlock">
+            <button class='btn join' id="join-btn">JOIN a Match</button>
+            <button class='btn logout' id="logout-btn">logout</button>
+        </div>
+    </div>
     <script src="script.js" type="module"></script>
 </body>
 

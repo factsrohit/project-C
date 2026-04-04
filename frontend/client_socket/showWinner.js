@@ -7,10 +7,11 @@ export default{
 
 function displayWinner(e){
     const winnerPopUp = document.getElementById('winnerPopUp');
-    winnerPopUp.innerHTML=`<p style="color:blue;"> winner has been decided, ${e.reason} </p>`;
-    winnerPopUp.style.display='block';
+    const winnerMsg = document.getElementById('winnerMsg');
+    winnerMsg.textContent=`winner has been decided, ${e.reason}`;
+    winnerPopUp.style.display='flex';
     console.log('winner decided');
     setTimeout(()=>{
         winnerPopUp.style.display='none';
-    },10000);
+    },7000);
 }

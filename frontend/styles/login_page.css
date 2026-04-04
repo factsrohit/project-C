@@ -84,18 +84,19 @@
 
 body {
     background-color: var(--white-cloud);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
 }
 form {
-    border-radius: 20px;
-    padding: 50px;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    position: fixed;
     display: flex;
     flex-direction: column;
+    justify-content: center;
+    border-radius: 20px;
+    padding: 50px;
     background-color: var(--white-sky);
-    gap: 50px;
+    gap: 20px;
     width: min(90vw, 400px);
     border: 2px var(--blue-bright) solid;
     box-shadow:
