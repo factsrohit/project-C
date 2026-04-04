@@ -475,3 +475,32 @@ button:hover {
     box-shadow: 0 0 30px var(--blue-azure);
     font-size: 10vmin;
 } 
+
+#promotion-overlay.hidden { display: none; }
+
+#promotion-overlay {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+.promotion-options {
+    display: flex;
+    gap: 8px;
+}
+.promotion-option {
+    width: 64px;
+    height: 64px;
+    font-size: 42px;
+    line-height: 1;
+    background: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}

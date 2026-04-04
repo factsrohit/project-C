@@ -58,6 +58,8 @@ function renderBoard(board) {
 }
 
 function onSqrClick(event) {
+    if (getPendingPromotion()) return;
+
     const selectedPiece = document.getElementById('selectedPiece');
     const square = event.currentTarget;
     const row = parseInt(square.dataset.row);
@@ -76,8 +78,9 @@ function onSqrClick(event) {
     }
     if (selectedPiece.dataset.row) {
         sendMove(
-            [ selectedPiece.dataset.row, selectedPiece.dataset.col ],
-            [ row, col ]
+            [selectedPiece.dataset.row, selectedPiece.dataset.col],
+            [row, col], 
+            selectedPiece.dataset.name
         );
         selectedPiece.textContent = `Selected Piece: NONE`;
         delete selectedPiece.dataset.row;
@@ -99,14 +102,55 @@ function onSqrClick(event) {
 
 }
 
-function getPiece(piece){
-    let pieceName = ''; 
-    if(piece[0]==='W')pieceName='White ';
-    else pieceName='Black '
-    pieceName+=PIECENAMES[piece[1]];
+function getPiece(piece) {
+    let pieceName = '';
+    if (piece[0] === 'W') pieceName = 'White ';
+    else pieceName = 'Black '
+    pieceName += PIECENAMES[piece[1]];
     return pieceName;
 }
+
 import ws from '../script.js'
-function sendMove(moveFrom, moveTo) {
-    ws.send(JSON.stringify({ type: 'moveIntent', data:{ from: moveFrom, to: moveTo } }));
+
+function sendMove(from, to, piece) {
+    const [fr, fc] = from.map(Number);
+    const [tr, tc] = to.map(Number);
+    console.log(piece);
+    if (piece && isPromotion(piece, tr)) {
+        console.log('promotion initiated');
+        // Don't send yet — show picker first, send after they choose
+        setPendingPromotion({ from, to });
+        showPromotionPicker(piece[0]); // 'w' or 'b'
+        return;
+    }
+
+    ws.send(JSON.stringify({ type: 'moveIntent', data: { from: from, to: to } }));
 }
+
+function isPromotion(pieceName, toRow) {
+    if (!pieceName || pieceName[1] !== 'P') return false;
+    return (pieceName[0] === 'W' && toRow === 0) ||
+        (pieceName[0] === 'B' && toRow === 7);
+}
+
+// Wire up each promotion button
+document.querySelectorAll('.promotion-option').forEach(btn => {
+    btn.addEventListener('click', () => {
+        if (!getPendingPromotion()) return;
+
+        const pending = getPendingPromotion();
+        // Now send the move AND the promotion choice together
+        ws.send(JSON.stringify({
+            type: 'moveIntent',
+            data: {
+                from: pending.from,
+                to: pending.to,
+                promotion: btn.dataset.piece   // 'Q', 'R', 'B', 'N'
+            }
+        }));
+
+        hidePromotionPicker();
+    });
+});
+
+import { setPendingPromotion, getPendingPromotion,showPromotionPicker, hidePromotionPicker } from './promotion.js';

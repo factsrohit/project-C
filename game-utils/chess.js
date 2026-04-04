@@ -1,31 +1,31 @@
-function createInitialBoard(){
-    const board = [
-        ['BR','BN','BB','BQ','BK','BB','BN','BR'],
-        ['BP','BP','BP','BP','BP','BP','BP','BP'],
-        [null,null,null,null,null,null,null,null],
-        [null,null,null,null,null,null,null,null],
-        [null,null,null,null,null,null,null,null],
-        [null,null,null,null,null,null,null,null],
-        ['WP','WP','WP','WP','WP','WP','WP','WP'],
-        ['WR','WN','WB','WQ','WK','WB','WN','WR'],
-    ]
-    return board;
+function createInitialBoard() {
+  const board = [
+    ['BR', 'BN', 'BB', 'BQ', 'BK', 'BB', 'BN', 'BR'],
+    ['BP', 'BP', 'BP', 'BP', 'BP', 'BP', 'BP', 'BP'],
+    [null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null],
+    ['WP', 'WP', 'WP', 'WP', 'WP', 'WP', 'WP', 'WP'],
+    ['WR', 'WN', 'WB', 'WQ', 'WK', 'WB', 'WN', 'WR'],
+  ]
+  return board;
 }
-function generateId(player1){
+function generateId(player1) {
   return `${Math.floor(Date.now() / 1000)}${player1}`
 }
-function createGame(player1){
-    return{
-        id: generateId(player1),
-        board:   createInitialBoard(),
-        turn:    'white',         
-        players: {                
-            white: null,            
-            black: null,
-        },
-        status:  'waiting',       // 'waiting' | 'playing' | 'finished'
-        winner:  null,
-    };
+function createGame(player1) {
+  return {
+    id: generateId(player1),
+    board: createInitialBoard(),
+    turn: 'white',
+    players: {
+      white: null,
+      black: null,
+    },
+    status: 'waiting',       // 'waiting' | 'playing' | 'finished'
+    winner: null,
+  };
 }
 
 function isPlayersTurn(game, playerId) {
@@ -34,7 +34,7 @@ function isPlayersTurn(game, playerId) {
 
 function isLegalMove(game, from, to) {
   const [fr, fc] = from.map(Number); // from row, from col
-  const [tr, tc] = to.map(Number);  
+  const [tr, tc] = to.map(Number);
 
   const piece = game.board[fr][fc];
   if (!piece) return { legal: false, reason: 'No piece there' };
@@ -62,8 +62,8 @@ function canMove(type, color, from, to, board) {
 
   const rowDiff = tr - fr;   // positive = moving down the board
   const colDiff = tc - fc;   // positive = moving right
-  const absRow  = Math.abs(rowDiff);
-  const absCol  = Math.abs(colDiff);
+  const absRow = Math.abs(rowDiff);
+  const absCol = Math.abs(colDiff);
 
   // color_diff: white moves "up" the board (negative row), black moves "down"
   const color_diff = color === 'white' ? -1 : 1;
@@ -143,7 +143,7 @@ function isPathClear(board, from, to) {
     fc < 0 || fc >= 8 ||
     tc < 0 || tc >= 8
   ) {
-    return false ;
+    return false;
   }
 
   // Work out which direction we're stepping (+1, -1, or 0 per axis)
@@ -180,16 +180,37 @@ function applyMove(game, from, to) {
 
 
   const newBoard = applyMoveToBoard(game.board, from, to);
-  const newTurn  = game.turn === 'white' ? 'black' : 'white';
+  const newTurn = game.turn === 'white' ? 'black' : 'white';
   const newGame = {
     ...game,
-    board:  newBoard,
-    turn:   newTurn,
+    board: newBoard,
+    turn: newTurn,
   };
 
-  return {game : newGame, kingCaptured:isKingCaptured};
+  return { game: newGame, kingCaptured: isKingCaptured };
 }
 
+function promote(game, at, to) {
+  const [r, c] = at.map(Number);
+  const piece = game.board[r][c];
 
+  if (!piece || piece[1] !== "P") return{success: false, game: game};
 
-module.exports = { createGame, isLegalMove, canMove,applyMove, isPlayersTurn };
+  const color = piece[0];
+
+  const promotionRow = color === 'W' ? 0 : 7;
+  if (r !== promotionRow) return {success: false, game: game};
+
+  const validPieces = ['Q', 'R', 'B', 'N'];
+  if (!validPieces.includes(to)) return {success: false, game: game};
+
+  const newGame = {
+    ...game,
+    board: game.board.map(row => [...row])
+  };
+
+  newGame.board[r][c] = piece[0] + to;
+  return {success:true, game: newGame};
+}
+
+module.exports = { createGame, isLegalMove, canMove, applyMove, isPlayersTurn, promote };

@@ -12,6 +12,7 @@ function startGame(e) {
     const versus = document.getElementById('versus');
     const board = document.getElementById('boardBox');
     const playerColor = e.color;
+    match.dataset.color = playerColor;
     if (playerColor === 'black') {
         board.classList.add('black-view');
     } else {
