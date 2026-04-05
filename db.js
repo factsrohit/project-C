@@ -1,12 +1,17 @@
 const sqlite3 = require('sqlite3').verbose();
+const path = require('path');
+
+const dbPath = path.join(__dirname, 'data', 'db.sqlite');
+
 /*------------------------------- Set Up DataBase ---------------------------------*/
-const db = new sqlite3.Database('db.sqlite', (err) => {
+
+const db = new sqlite3.Database(dbPath, (err) => {
     if (err) console.error(err.message);
     console.log("Connected to SQLite database.");
 });
 
-const { promisify } = require('util');
 
+const { promisify } = require('util');
 /*---------- Convert to Promise-based API --------------*/
 db.runAsync = promisify(db.run).bind(db);
 db.getAsync = promisify(db.get).bind(db);

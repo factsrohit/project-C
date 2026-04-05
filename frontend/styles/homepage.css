@@ -497,7 +497,6 @@ button:hover {
     height: 64px;
     font-size: 42px;
     line-height: 1;
-    background: #fff;
     border-radius: 6px;
     cursor: pointer;
     display: flex;
