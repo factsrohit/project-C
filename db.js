@@ -1,35 +1,75 @@
-const sqlite3 = require('sqlite3').verbose();
+const Database = require('better-sqlite3');
 const path = require('path');
 
 const dbPath = path.join(__dirname, 'data', 'db.sqlite');
 
-/*------------------------------- Set Up DataBase ---------------------------------*/
+/*------------------------------- Set Up Database ---------------------------------*/
 
-const db = new sqlite3.Database(dbPath, (err) => {
-    if (err) console.error(err.message);
-    console.log("Connected to SQLite database.");
-});
+const _db = new Database(dbPath);
+console.log("Connected to SQLite database.");
 
+// Wrapper object that mimics the sqlite3 async API
+const db = {
+    runAsync: (sql, params = []) => {
+        return new Promise((resolve, reject) => {
+            try {
+                const stmt = _db.prepare(sql);
+                const result = stmt.run(params);
+                // Mimic sqlite3's `this` context: { lastID, changes }
+                resolve({ lastID: result.lastInsertRowid, changes: result.changes });
+            } catch (err) {
+                reject(err);
+            }
+        });
+    },
 
-const { promisify } = require('util');
-/*---------- Convert to Promise-based API --------------*/
-db.runAsync = promisify(db.run).bind(db);
-db.getAsync = promisify(db.get).bind(db);
-db.allAsync = promisify(db.all).bind(db);
-db.execAsync = promisify(db.exec).bind(db);
-db.prepareAsync = promisify(db.prepare).bind(db);
+    getAsync: (sql, params = []) => {
+        return new Promise((resolve, reject) => {
+            try {
+                const stmt = _db.prepare(sql);
+                resolve(stmt.get(params));
+            } catch (err) {
+                reject(err);
+            }
+        });
+    },
 
-(async ()=> { try{
-    console.log(`intitialing tables`)
-        await db.runAsync(`create table IF NOT EXISTS users(
-            userid INTEGER PRIMARY KEY autoincrement,
+    allAsync: (sql, params = []) => {
+        return new Promise((resolve, reject) => {
+            try {
+                const stmt = _db.prepare(sql);
+                resolve(stmt.all(params));
+            } catch (err) {
+                reject(err);
+            }
+        });
+    },
+
+    execAsync: (sql) => {
+        return new Promise((resolve, reject) => {
+            try {
+                _db.exec(sql);
+                resolve();
+            } catch (err) {
+                reject(err);
+            }
+        });
+    },
+};
+
+/*---------- Initialise Tables --------------*/
+(async () => {
+    try {
+        console.log(`Initialising tables`);
+        await db.runAsync(`CREATE TABLE IF NOT EXISTS users(
+            userid INTEGER PRIMARY KEY AUTOINCREMENT,
             username VARCHAR(50),
-            password VARCHAR(50) 
-            );`)
-    console.log(`tables initialised`);
-}catch(err){
-    console.log(err);
-}
+            password VARCHAR(50)
+        );`);
+        console.log(`Tables initialised`);
+    } catch (err) {
+        console.log(err);
+    }
 })();
 
 module.exports = { db };
