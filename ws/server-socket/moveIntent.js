@@ -1,4 +1,4 @@
-const { applyMove, isPlayersTurn, isLegalMove, promote } = require('../../game-utils/chess.js');
+const { applyMove, isPlayersTurn, isLegalMove, promote, getGameStatus } = require('../../game-utils/chess.js');
 const { games, players, sendTo, broadcastToGame, stopGame } = require('../../game-utils/manager.js');
 
 module.exports = {
@@ -37,14 +37,28 @@ function moveIntent(msg, ws) {
         newGame.game = result.game;
     }
 
+
+    
+    // Always save the game first, regardless of outcome
     games.set(newGame.game.id, newGame.game);
     broadcastToGame(newGame.game.id, { type: 'turn_update', turn: newGame.game.turn });
     broadcastToGame(newGame.game.id, { type: 'board_update', board: newGame.game.board });
-
-    if (newGame.kingCaptured) {
-        let winner = newGame.game.turn === 'white' ? 'black' : 'white';
-        broadcastToGame(newGame.game.id, { type: 'matchEnd', reason: 'A crown has been taken' });
-        broadcastToGame(newGame.game.id, { type: 'showWinner', reason: `${winner} Won the Match!` })
+    
+    const status = getGameStatus(newGame.game);
+    
+    if (status === 'checkmate') {
+        // turn has already switched in applyMove, so the winner is the previous player
+        const winner = newGame.game.turn === 'white' ? 'black' : 'white';
+        broadcastToGame(newGame.game.id, { type: 'matchEnd', reason: 'Checkmate!' });
+        broadcastToGame(newGame.game.id, { type: 'showWinner', reason: `${winner} won the match!` });
         stopGame(newGame.game.id);
+        return;
+    }
+
+    if (status === 'stalemate') {
+        broadcastToGame(newGame.game.id, { type: 'matchEnd', reason: 'Stalemate — it\'s a draw!' });
+        broadcastToGame(newGame.game.id, { type: 'showWinner', reason: 'Draw!' });
+        stopGame(newGame.game.id);
+        return;
     }
 }

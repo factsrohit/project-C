@@ -52,6 +52,12 @@ function isLegalMove(game, from, to) {
     return { legal: false, reason: 'Illegal move for this piece' };
   }
 
+  /* check if move puts king in check */
+  const testBoard = applyMoveToBoard(game.board, from, to);
+  if (isKingInCheck(testBoard, piece[0])) {
+    return { legal: false, reason: 'Move leaves your king in check' };
+  }
+
   return { legal: true };
 }
 
@@ -66,7 +72,7 @@ function canMove(type, color, from, to, board) {
   const absCol = Math.abs(colDiff);
 
   // color_diff: white moves "up" the board (negative row), black moves "down"
-  const color_diff = color === 'white' ? -1 : 1;
+  const color_diff = color[0].toUpperCase() === 'W' ? -1 : 1;
 
   switch (type) {
 
@@ -174,11 +180,6 @@ function applyMoveToBoard(board, from, to) {
 }
 
 function applyMove(game, from, to) {
-  const [tr, tc] = to.map(Number);
-  const capturedPiece = game.board[tr]?.[tc];
-  const isKingCaptured = capturedPiece && capturedPiece[1] === 'K';
-
-
   const newBoard = applyMoveToBoard(game.board, from, to);
   const newTurn = game.turn === 'white' ? 'black' : 'white';
   const newGame = {
@@ -187,22 +188,22 @@ function applyMove(game, from, to) {
     turn: newTurn,
   };
 
-  return { game: newGame, kingCaptured: isKingCaptured };
+  return { game: newGame };
 }
 
 function promote(game, at, to) {
   const [r, c] = at.map(Number);
   const piece = game.board[r][c];
 
-  if (!piece || piece[1] !== "P") return{success: false, game: game};
+  if (!piece || piece[1] !== "P") return { success: false, game: game };
 
   const color = piece[0];
 
   const promotionRow = color === 'W' ? 0 : 7;
-  if (r !== promotionRow) return {success: false, game: game};
+  if (r !== promotionRow) return { success: false, game: game };
 
   const validPieces = ['Q', 'R', 'B', 'N'];
-  if (!validPieces.includes(to)) return {success: false, game: game};
+  if (!validPieces.includes(to)) return { success: false, game: game };
 
   const newGame = {
     ...game,
@@ -210,7 +211,85 @@ function promote(game, at, to) {
   };
 
   newGame.board[r][c] = piece[0] + to;
-  return {success:true, game: newGame};
+  return { success: true, game: newGame };
 }
 
-module.exports = { createGame, isLegalMove, canMove, applyMove, isPlayersTurn, promote };
+function isKingInCheck(board, color) {
+  let kingRow = -1, kingCol = -1;
+  for (let c = 0; c < 8; c++) {
+    for (let r = 0; r < 8; r++) {
+      if (board[r][c] === color+ 'K') {
+        kingRow = r;
+        kingCol = c;
+        break;
+      }
+    };
+  }
+  /*console.log(`${color} , king at ${kingRow}row ${kingCol}column `);*/
+  if (kingRow === -1) return false; //king not found? how is that possible?
+
+  const enemyColor = color === 'W' ? 'B' : 'W';
+
+  for (let c = 0; c < 8; c++) {
+    for (let r = 0; r < 8; r++) {
+      const piece = board[r][c];
+      if (piece && piece[0] === enemyColor) {
+
+        if (canMove(piece[1], piece[0], [r, c], [kingRow, kingCol], board)) {
+
+          return true; // king is in check
+
+        }
+      }
+    }
+  }
+  return false;
+}
+
+function getAllLegalMoves(game) {
+  const legalMoves = [];
+  const color = game.turn === 'white' ? 'W' : 'B';
+  for (let fr = 0; fr < 8; fr++) {
+    for (let fc = 0; fc < 8; fc++) {
+      const piece = game.board[fr][fc];
+      if (!piece || piece[0] !== color) continue;
+
+      for (let tr = 0; tr < 8; tr++) {
+        for (let tc = 0; tc < 8; tc++) {
+          if (fr === tr && fc === tc) continue;
+
+          // Does this piece's movement rules allow this?
+          if (!canMove(piece[1], piece[0], [fr, fc], [tr, tc], game.board)) continue;
+
+          // Destination can't be occupied by own piece
+          const dest = game.board[tr][tc];
+          if (dest && dest[0] === color) continue;
+
+          // Simulate the move — would it leave our king in check?
+          const testBoard = applyMoveToBoard(game.board, [fr, fc], [tr, tc]);
+          if (isKingInCheck(testBoard, color)) continue; // illegal — exposes king
+
+          legalMoves.push({ from: [fr, fc], to: [tr, tc] });
+        }
+      }
+    }
+  }
+
+  return legalMoves;
+}
+
+function getGameStatus(game) {
+  const color = game.turn === 'white' ? 'W' : 'B';
+  const moves = getAllLegalMoves(game);
+  if (moves.length > 0) {
+    return 'playing'; //still has legal moves
+  }
+
+  const inCheck = isKingInCheck(game.board, color);
+  if (inCheck) {
+    return 'checkmate';
+  }
+  return 'stalemate';
+}
+
+module.exports = { createGame, isLegalMove, canMove, applyMove, isPlayersTurn, promote, getGameStatus };
