@@ -1,1 +1,1 @@
-from .minimax import get_best_move
+from .minimax import get_best_move_ab
