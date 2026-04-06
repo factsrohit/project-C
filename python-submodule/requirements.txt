@@ -1,0 +1,5 @@
+-e .
+flask
+flask-cors
+torch
+numpy
