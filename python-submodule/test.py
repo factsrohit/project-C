@@ -1,6 +1,6 @@
 # test.py
 from chess_logic import get_all_legal_moves, get_game_status, apply_move
-from model import get_best_move_ab
+from model import get_best_move_ab, iterative_deepening
 import time
 
 
@@ -44,9 +44,54 @@ def print_current_board(game):
         print("|" + "|".join(f"{cell:^{cell_width}}" for cell in row) + "|")
     print(line)
 
+import tkinter as tk
+
+def show_board(game):
+    board = game['board']
+
+    # Mapping your piece codes → Unicode chess symbols
+    piece_map = {
+        "WK": "♔", "WQ": "♕", "WR": "♖", "WB": "♗", "WN": "♘", "WP": "♙",
+        "BK": "♚", "BQ": "♛", "BR": "♜", "BB": "♝", "BN": "♞", "BP": "♟"
+    }
+
+    # Create window only once
+    if not hasattr(show_board, "root"):
+        root = tk.Tk()
+        root.title("Board Viewer")
+        show_board.root = root
+    else:
+        root = show_board.root
+
+        # Clear previous board
+        for widget in root.winfo_children():
+            widget.destroy()
+
+    # Draw board
+    for r, row in enumerate(board):
+        for c, cell in enumerate(row):
+            piece = piece_map.get(str(cell), "")
+            bg_color = "#EEEED2" if (r + c) % 2 == 0 else "#769656"
+
+            tk.Label(
+                root,
+                text=piece,
+                bg=bg_color,
+                fg="black",
+                width=4,
+                height=2,
+                font=("Segoe UI Symbol", 28),  # better unicode support
+                borderwidth=1,
+                relief="solid"
+            ).grid(row=r, column=c)
+
+    root.update_idletasks()
+    root.update()
+
 for i in range(100):
     start = time.perf_counter()
-    res = get_best_move_ab(game, 4) #cannot handle more than 4 depth without ordered alpha beta pruning
+    res = get_best_move_ab(game,depth=6, deadline=time.time()+20) #cannot handle more than 4 depth without ordered alpha beta pruning
+    #res = iterative_deepening(game,time_limit_seconds=10.0) #cannot handle more than 4 depth without ordered alpha beta pruning
     end = time.perf_counter()
     if res is None:
         print('Gameover')
@@ -55,6 +100,7 @@ for i in range(100):
     game = apply_move(game, res['from'], res['to'])
     print(f' move no {i+1}')
     print(f'time taken to predict move: {end-start:.4f} S')
-    print_current_board(game)
+    show_board(game)
 
+    input('proceed')
 

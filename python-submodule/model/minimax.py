@@ -1,7 +1,7 @@
 # test.py
 from chess_logic import get_all_legal_moves, is_game_over, apply_move
 from .evaluate import evaluate
-
+from .order_moves import order_moves
 
 def minimax_ab(game, depth, alpha, beta, is_maximizing):
     if depth == 0 or is_game_over(game):
@@ -29,24 +29,40 @@ def minimax_ab(game, depth, alpha, beta, is_maximizing):
         return best
 
 
-def get_best_move_ab(game, depth=6, alpha=float("-inf"), beta=float("inf")):
+import time
+def get_best_move_ab(game, depth=6, alpha=float("-inf"), beta=float("inf"), deadline=60.0):
     """Pick the best move for the current player."""
     player = game["turn"]
-    is_maximising = player=='white'
-    best_move, best_score = None, float("-inf")
-    for move in get_all_legal_moves(game):
-        new_game = apply_move(game, move["from"], move["to"])
-        score = minimax_ab(new_game, depth - 1, alpha, beta, not is_maximising )
-        if score > best_score:
-            best_score, best_move = score, move
-        """ this playing with mindset of giving player white the advantage """
+    is_maximizing = player == 'white'
 
-        """
-        if is_maximizing:
+    best_move = None
+    alpha, beta = float("-inf"), float("inf")
+    moves = get_all_legal_moves(game)
+    moves = order_moves(moves, game)
+    
+    if is_maximizing:
+        best_score = float("-inf")
+        
+        
+        for move in moves:
+            if(time.time()>deadline):
+                return best_move if best_move else move
+            new_game = apply_move(game, move["from"], move["to"])
+            score = minimax_ab(new_game, depth - 1, alpha, beta, False)
             if score > best_score:
                 best_score, best_move = score, move
-        else:
-            if score < best_score:
+            alpha = max(alpha, best_score)  # tighten the window
+    else:
+        best_score = float("inf")
+        
+
+        for move in moves:
+            if(time.time()>deadline):
+                return best_move if best_move else move
+            new_game = apply_move(game, move["from"], move["to"])
+            score = minimax_ab(new_game, depth - 1, alpha, beta, True)
+            if score < best_score:          # Black picks the LOWEST score
                 best_score, best_move = score, move
-        """
+            beta = min(beta, best_score)    # tighten the window
+
     return best_move
